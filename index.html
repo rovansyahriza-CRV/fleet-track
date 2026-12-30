@@ -48,7 +48,18 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:10px;bord
 .live{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);white-space:nowrap}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}.dot.on{background:#2FBF71;box-shadow:0 0 0 0 #2FBF7166;animation:pulse 2s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 8px #2FBF7100}100%{box-shadow:0 0 0 0 #2FBF7100}}
-@media(max-width:640px){.prod,.live span{display:none}.plate img{height:28px}.topbar .wrap{gap:8px}.topbar .btn{padding:0 12px}}
+.acc{display:flex;align-items:center;gap:8px;padding:0 12px 0 6px}.av{width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:13px}
+@media(max-width:640px){.prod,.live span,#accName{display:none}.plate img{height:28px}.topbar .wrap{gap:8px}.topbar .btn{padding:0 12px}#bCfg{display:none}.acc{padding:0 6px}}
+.login{position:fixed;inset:0;z-index:2000;background:var(--band);display:grid;place-items:center;padding:20px;overflow:auto}
+.login[hidden]{display:none}
+.login::after{content:"";position:fixed;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--red) 0 30%,transparent 30%)}
+.lcard{background:var(--card);border-radius:22px;padding:30px 28px;width:min(420px,100%);box-shadow:0 30px 80px #0006;position:relative;z-index:1}
+.lcard .lp{background:#fff;border-radius:12px;display:inline-flex;padding:8px 12px;margin-bottom:18px}.lcard .lp img{height:40px}
+.lcard h2{font-size:22px;color:var(--brand)}.lcard form{display:grid;gap:14px;margin-top:18px}
+.lmark{position:fixed;width:min(520px,80vw);right:-8vw;bottom:-10vw;opacity:.08;pointer-events:none}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px}.chk input{min-height:auto;width:18px;height:18px;accent-color:var(--navy)}
+.linkbtn{background:none;border:0;color:var(--mut);font-size:13px;text-decoration:underline;cursor:pointer;margin-top:14px;padding:6px 0}
+body[data-role=Viewer] .w-only,body:not([data-role=Admin]) .a-only{display:none!important}
 .hero{background:var(--band);color:#fff;position:relative;overflow:hidden}
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--red) 0 22%,transparent 22%)}
 .hero .mark{position:absolute;right:-60px;top:-50px;width:300px;opacity:.07;pointer-events:none}
@@ -69,6 +80,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:10px;bord
     <span class="prod"><b>Fleet Track</b><span>Pemantauan armada &amp; alat berat</span></span>
   </div>
   <div class="live"><i class="dot" id="dot"></i><span id="upd">Belum tersambung</span></div>
+  <button class="btn acc" id="bAcc" hidden><i class="av" id="accIni"></i><span id="accName"></span></button>
   <button class="btn" id="bRef">Refresh</button><button class="btn pri" id="bCfg">Pengaturan</button>
 </div></header>
 
@@ -112,7 +124,7 @@ dl.st a{color:var(--brand)}
 input[type=range]{width:100%;padding:0;accent-color:var(--navy);border:0;min-height:36px}
 .form{display:grid;gap:12px}.r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-dialog{border:0;border-radius:18px;padding:22px;max-width:540px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0005}dialog::backdrop{background:#0d1124aa;backdrop-filter:blur(2px)}
+dialog{border:0;border-radius:18px;padding:22px;max-height:calc(100dvh - 32px);overflow:auto;max-width:540px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0005}dialog::backdrop{background:#0d1124aa;backdrop-filter:blur(2px)}
 dialog h2{color:var(--brand)}
 .msg{font-size:13px;min-height:18px}
 .leaflet-control-layers,.leaflet-bar{border-radius:10px!important;border:0!important;box-shadow:0 2px 8px #0003!important}
@@ -154,7 +166,7 @@ footer{font-size:12.5px;color:var(--mut)}
       <p class="note" style="margin:0 0 10px">Estimasi hari ini = jarak hari ini ÷ standar km/L. Konsumsi aktual dari dua pengisian terakhir (metode isi penuh); lebih dari 15% di bawah standar ditandai.</p>
       <div class="scroll"><table class="stack"><thead><tr><th>Unit</th><th class="n">Standar</th><th class="n">Estimasi hari ini</th><th class="n">Konsumsi aktual</th><th class="n">Selisih</th><th>Status</th></tr></thead><tbody id="bbm"></tbody></table></div>
     </div>
-    <div class="card">
+    <div class="card w-only">
       <h2 style="margin-bottom:12px">Catat isi BBM</h2>
       <form class="form" id="fF">
         <label class="f">Unit<select id="fU"></select></label>
@@ -166,6 +178,52 @@ footer{font-size:12.5px;color:var(--mut)}
   </div>
   <footer>Fusion Four Fleet Track · data GPS dari server Traccar melalui Google Apps Script</footer>
 </div>
+
+<div class="login" id="login" hidden>
+  <img class="lmark" id="lMark" alt="">
+  <div class="lcard">
+    <span class="lp"><img id="lLogo" alt="Fusion Four"></span>
+    <h2 id="lT">Masuk ke Fleet Track</h2>
+    <p class="note" id="lSub" style="margin:4px 0 0">Pilih nama Anda dan masukkan password.</p>
+    <form id="lF">
+      <div id="lLogin" style="display:grid;gap:14px">
+        <label class="f">Nama<select id="lN"></select></label>
+        <label class="f">Password<input type="password" id="lP" autocomplete="current-password"></label>
+      </div>
+      <div id="lSetup" style="display:none;gap:14px">
+        <label class="f">Nama admin<input id="sN" maxlength="40" autocomplete="username"></label>
+        <label class="f">Password (minimal 6 karakter)<input type="password" id="sP" autocomplete="new-password"></label>
+        <label class="f">Ulangi password<input type="password" id="sP2" autocomplete="new-password"></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="lR"> Ingat saya selama 30 hari</label>
+      <button class="btn pri" type="submit" id="lGo" style="min-height:48px">Masuk</button>
+      <div class="msg" id="lMsg" aria-live="polite" style="color:var(--red)"></div>
+    </form>
+    <button class="linkbtn" type="button" id="lCfg">Pengaturan server</button>
+  </div>
+</div>
+
+<dialog id="dAcc"><div>
+  <div class="chead" style="margin-bottom:4px"><h2 id="aT">Akun</h2><span class="chip" id="aRole"></span></div>
+  <h3 style="margin:14px 0 8px">Ganti password</h3>
+  <form id="aPw" class="form">
+    <label class="f">Password lama<input type="password" id="aOld" autocomplete="current-password" required></label>
+    <div class="r2"><label class="f">Password baru<input type="password" id="aNew" autocomplete="new-password" required></label><label class="f">Ulangi<input type="password" id="aNew2" autocomplete="new-password" required></label></div>
+    <button class="btn" type="submit">Simpan password baru</button><div class="msg" id="aPwMsg" aria-live="polite"></div>
+  </form>
+  <div class="a-only" id="aAdmin">
+    <h3 style="margin:18px 0 8px">Kelola pengguna</h3>
+    <div class="scroll"><table class="stack"><thead><tr><th>Nama</th><th>Peran</th><th>Aktif</th><th>Password baru</th><th>Login terakhir</th><th></th></tr></thead><tbody id="aUsers"></tbody></table></div>
+    <form id="aAdd" class="form" style="margin-top:12px;background:var(--soft);padding:12px;border-radius:12px">
+      <b style="font-size:14px">Tambah pengguna</b>
+      <div class="r2"><label class="f">Nama<input id="nN" maxlength="40" required></label><label class="f">Peran<select id="nR"><option>Viewer</option><option>Operator</option><option>Admin</option></select></label></div>
+      <label class="f">Password awal (minimal 6)<input type="text" id="nP" required></label>
+      <button class="btn pri" type="submit">Tambah</button><div class="msg" id="aAddMsg" aria-live="polite"></div>
+    </form>
+    <p class="note">Admin: semua akses + kelola pengguna. Operator: lihat + catat BBM dan servis. Viewer: hanya lihat.</p>
+  </div>
+  <div class="ctl" style="justify-content:space-between;margin-top:14px"><button class="btn" type="button" id="aOut" style="color:var(--red)">Keluar</button><button class="btn" type="button" id="aClose">Tutup</button></div>
+</div></dialog>
 
 <dialog id="dCfg"><form method="dialog" id="cfgF">
   <h2>Pengaturan</h2>
@@ -223,14 +281,18 @@ const PAGES_URL='https://rovansyahriza-crv.github.io/fleet-track/';
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
 const S={devs:[],fuel:[],sum:{},sel:null,markers:{},route:null,pb:{i:0,run:false},lastSum:0,timer:null};
 
+let AUTH=null;try{AUTH=JSON.parse(localStorage.getItem('bft_auth')||sessionStorage.getItem('bft_auth')||'null')}catch(e){AUTH=null}
+if(AUTH&&AUTH.exp&&AUTH.exp<Date.now())AUTH=null;
+function saveAuth(a,remember){AUTH=a;try{localStorage.removeItem('bft_auth');sessionStorage.removeItem('bft_auth');if(a)(remember?localStorage:sessionStorage).setItem('bft_auth',JSON.stringify(a))}catch(e){}}
+const role=()=>AUTH?AUTH.role:'Viewer',canW=()=>role()==='Admin'||role()==='Operator',isAdm=()=>role()==='Admin';
 async function api(action,params,post){
   if(!CFG.url)throw new Error('URL Web App GAS belum diisi. Buka Pengaturan.');
-  const body=Object.assign({action,key:CFG.key||''},params||{});
+  const body=Object.assign({action,key:CFG.key||'',token:AUTH?AUTH.token:''},params||{});
   let r;
   if(post)r=await fetch(CFG.url,{method:'POST',body:JSON.stringify(body)});
   else r=await fetch(CFG.url+'?'+new URLSearchParams(body));
   let j;try{j=await r.json()}catch(e){throw new Error('Balasan GAS bukan JSON. Cek URL /exec dan akses "Anyone".')}
-  if(!j.ok)throw new Error(j.error||'Gagal');
+  if(!j.ok){const m=j.error||'Gagal';if(/^SESSION/.test(m)){saveAuth(null);showLogin(m.replace(/^SESSION:\s*/,''));throw new Error('Silakan login')}throw new Error(m)}
   return j.data;
 }
 function showErr(m){const e=$('#err');e.textContent=m||'';e.style.display=m?'block':'none';$('#dot').classList.toggle('on',!m)}
@@ -304,9 +366,9 @@ function detail(){
    <dt>Update posisi</dt><dd>${fmtDT(p.t)} (${ago(p.t)})</dd>
    <dt>Koordinat</dt><dd>${p.lat!=null?`<a href="https://www.google.com/maps?q=${p.lat},${p.lon}" target="_blank" rel="noopener">${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}</a>`:'–'}</dd>
   </dl>
-  <div class="ctl" style="margin-top:10px"><button class="btn pri" data-edit="${d.id}">Ubah data unit</button><button class="btn" data-route="${d.id}">Rute hari ini</button></div>`)
+  <div class="ctl" style="margin-top:10px"><button class="btn pri w-only" data-edit="${d.id}">${isAdm()?'Ubah data unit':'Catat servis'}</button><button class="btn" data-route="${d.id}">Rute hari ini</button></div>`)
 }
-function svcTable(){setH($('#svc'),S.devs.map(d=>{const s=svc(d),u=d.unit;return`<tr><td><b>${esc(u.nama)}</b> <span class="mut">${esc(u.plat)}</span></td><td>${esc(u.jenis)}</td><td class="n">${nf0.format(d.odo_km)} km</td><td class="n">${d.hm==null?'–':nf1.format(d.hm)+' j'}</td><td class="n">${nf0.format(u.servis_km)} km / ${nf0.format(u.servis_jam)} j</td><td class="n">${sisa(s)}</td><td>${chip(s.st)}</td><td><button class="btn" data-edit="${d.id}">Ubah</button></td></tr>`}).join('')||'<tr><td colspan="8" class="mut">Belum ada unit</td></tr>')}
+function svcTable(){setH($('#svc'),S.devs.map(d=>{const s=svc(d),u=d.unit;return`<tr><td><b>${esc(u.nama)}</b> <span class="mut">${esc(u.plat)}</span></td><td>${esc(u.jenis)}</td><td class="n">${nf0.format(d.odo_km)} km</td><td class="n">${d.hm==null?'–':nf1.format(d.hm)+' j'}</td><td class="n">${nf0.format(u.servis_km)} km / ${nf0.format(u.servis_jam)} j</td><td class="n">${sisa(s)}</td><td>${chip(s.st)}</td><td><button class="btn w-only" data-edit="${d.id}">${isAdm()?'Ubah':'Servis'}</button></td></tr>`}).join('')||'<tr><td colspan="8" class="mut">Belum ada unit</td></tr>')}
 function bbmTable(){setH($('#bbm'),S.devs.map(d=>{const a=fuelAct(d.id),sm=S.sum[d.id],k=d.unit.standar_kml||10,diff=a?(a.act-k)/k:null,bad=diff!=null&&diff<-.15;return`<tr><td><b>${esc(d.unit.nama)}</b></td><td class="n">${nf1.format(k)} km/L</td><td class="n">${sm?nf1.format(sm.distance_km/k)+' L':'–'}</td><td class="n">${a?nf1.format(a.act)+' km/L':'–'}</td><td class="n">${diff==null?'–':(diff>0?'+':'')+nf0.format(diff*100)+'%'}</td><td>${a?chip(bad?'Boros, cek':'OK'):'<span class="note">perlu 2x isi</span>'}</td></tr>`}).join(''))}
 function opts(){const h=S.devs.map(d=>`<option value="${d.id}">${esc(d.unit.nama)}${d.unit.plat?' · '+esc(d.unit.plat):''}</option>`).join('');
   for(const id of ['#rU','#fU']){const el=$(id);if(el._h!==h){const v=el.value;el.innerHTML=h;el._h=h;if(v)el.value=v}}
@@ -318,12 +380,13 @@ document.addEventListener('click',e=>{const ed=e.target.closest('[data-edit]');i
 
 /* refresh */
 async function refresh(){
+  if(!AUTH||!$('#login').hidden)return;
   try{
     const r=await api('live');S.devs=r.devices;S.fuel=r.fuel||[];
     if(S.sel==null&&S.devs.length)S.sel=S.devs[0].id;
     if(Date.now()-S.lastSum>180000){const t0=new Date();t0.setHours(0,0,0,0);const sm=await api('summary',{from:t0.toISOString(),to:new Date().toISOString()});S.sum={};sm.forEach(s=>S.sum[s.deviceId]=s);S.lastSum=Date.now()}
     showErr('');$('#upd').textContent='Live · update '+fmtT(new Date());render();drawMarkers();
-  }catch(e){showErr(e.message);$('#lead').textContent='Tidak tersambung ke server.'}
+  }catch(e){if(AUTH){showErr(e.message);$('#lead').textContent='Tidak tersambung ke server.'}}
 }
 function schedule(){clearInterval(S.timer);S.timer=setInterval(refresh,Math.max(10,Number(CFG.interval)||20)*1000)}
 $('#bRef').onclick=()=>{S.lastSum=0;refresh()};
@@ -338,11 +401,12 @@ $('#cShare').onclick=async()=>{const u=$('#cUrl').value.trim();if(!/^https:\/\/s
   const link=base+'#gas='+encodeURIComponent(u)+($('#cInc').checked&&$('#cKey').value?'&key='+encodeURIComponent($('#cKey').value):'');
   const box=$('#cLink');box.value=link;box.style.display='block';
   try{await navigator.clipboard.writeText(link);$('#cMsg').textContent='Link disalin. Tempel ke WA lalu buka di HP.'}catch(e){box.select();$('#cMsg').textContent='Salin link di kotak bawah tombol secara manual.'}};
-$('#cfgF').addEventListener('submit',e=>{if(e.submitter&&e.submitter.value!=='ok')return;CFG={url:$('#cUrl').value.trim(),key:$('#cKey').value,interval:Number($('#cInt').value)||20};try{localStorage.setItem('bft_cfg',JSON.stringify(CFG))}catch(x){}fitted=false;S.lastSum=0;schedule();refresh()});
+$('#cfgF').addEventListener('submit',e=>{if(e.submitter&&e.submitter.value!=='ok')return;CFG={url:$('#cUrl').value.trim(),key:$('#cKey').value,interval:Number($('#cInt').value)||20};try{localStorage.setItem('bft_cfg',JSON.stringify(CFG))}catch(x){}fitted=false;S.lastSum=0;if(!AUTH)showLogin();else{schedule();refresh()}});
 
 /* ubah unit */
 const dU=$('#dU');let editId=null;
-function openUnit(id){const d=S.devs.find(x=>x.id===id);if(!d)return;editId=id;const u=d.unit;$('#uT').textContent='Ubah unit: '+u.nama;$('#uN').value=u.nama;$('#uP').value=u.plat;$('#uJ').value=u.jenis;$('#uB').value=u.batas_kmj;$('#uO').value='';$('#uH').value='';$('#uIK').value=u.interval_km;$('#uIJ').value=u.interval_jam;$('#uS').value=u.standar_kml;$('#uMsg').textContent='';dU.showModal()}
+function openUnit(id){const d=S.devs.find(x=>x.id===id);if(!d)return;editId=id;const u=d.unit;$('#uT').textContent='Ubah unit: '+u.nama;$('#uN').value=u.nama;$('#uP').value=u.plat;$('#uJ').value=u.jenis;$('#uB').value=u.batas_kmj;$('#uO').value='';$('#uH').value='';$('#uIK').value=u.interval_km;$('#uIJ').value=u.interval_jam;$('#uS').value=u.standar_kml;$('#uMsg').textContent='';
+  const ro=!isAdm();dU.querySelectorAll('input,select').forEach(x=>x.disabled=ro);$('#uSave').style.display=ro?'none':'';$('#uT').textContent=(ro?'Catat servis: ':'Ubah unit: ')+u.nama;dU.showModal()}
 $('#uSave').onclick=async()=>{$('#uMsg').textContent='Menyimpan…';try{await api('saveUnit',{deviceId:editId,nama:$('#uN').value,plat:$('#uP').value,jenis:$('#uJ').value,batas_kmj:$('#uB').value,odo_now:$('#uO').value,hm_now:$('#uH').value,interval_km:$('#uIK').value,interval_jam:$('#uIJ').value,standar_kml:$('#uS').value},true);dU.close();refresh()}catch(e){$('#uMsg').textContent='Gagal: '+e.message}};
 $('#uSvc').onclick=async()=>{const d=S.devs.find(x=>x.id===editId);if(!d)return;$('#uMsg').textContent='Mencatat servis…';try{await api('serviceDone',{deviceId:editId,odometer_km:Math.round(d.odo_km),jam_mesin:d.hm==null?'':Math.round(d.hm*10)/10},true);$('#uMsg').textContent=`Servis dicatat di ${nf0.format(d.odo_km)} km.`;refresh()}catch(e){$('#uMsg').textContent='Gagal: '+e.message}};
 
@@ -399,7 +463,48 @@ function chart(){const s=$('#spd'),W=s.clientWidth,H=s.clientHeight;if(!W)return
 const roC=new ResizeObserver(chart);roC.observe($('#spdw'));
 
 /* mulai */
-if(!CFG.url)openCfg();else{refresh();schedule()}
+/* login & akun */
+const logoSrc=document.querySelector('.plate img').src;$('#lLogo').src=logoSrc;$('#lMark').src=document.querySelector('.hero .mark').src;
+let setupMode=false;
+function applyRole(){document.body.dataset.role=role();const b=$('#bAcc');b.hidden=!AUTH;if(AUTH){$('#accName').textContent=AUTH.nama;$('#accIni').textContent=AUTH.nama.trim().slice(0,1).toUpperCase()}S.lastSum=0;['#svc','#det','#ulist'].forEach(x=>{const el=$(x);if(el)el._h=null})}
+async function showLogin(msg){
+  clearInterval(S.timer);const L_=$('#login');if(!L_.hidden&&!msg)return;L_.hidden=false;$('#lMsg').textContent=msg||'';$('#lP').value='';
+  if(!CFG.url){$('#lSub').textContent='Server belum diatur. Buka Pengaturan server atau gunakan link setup dari admin.';return}
+  try{const r=await api('users');setupMode=r.needSetup;
+    $('#lLogin').style.display=setupMode?'none':'grid';$('#lSetup').style.display=setupMode?'grid':'none';
+    $('#lT').textContent=setupMode?'Buat akun Admin pertama':'Masuk ke Fleet Track';
+    $('#lSub').textContent=setupMode?'Belum ada pengguna. Akun ini akan menjadi Admin yang bisa menambah pengguna lain.':'Pilih nama Anda dan masukkan password.';
+    $('#lGo').textContent=setupMode?'Buat akun & masuk':'Masuk';
+    $('#lN').innerHTML=r.names.map(n=>`<option>${esc(n)}</option>`).join('');
+    let last='';try{last=localStorage.getItem('bft_last')||''}catch(e){}if(last&&r.names.includes(last))$('#lN').value=last;
+  }catch(e){$('#lSub').textContent='';$('#lMsg').textContent=e.message}
+}
+$('#lF').addEventListener('submit',async e=>{e.preventDefault();const rem=$('#lR').checked;$('#lMsg').textContent='';
+  try{let r;
+    if(setupMode){const n=$('#sN').value.trim(),p=$('#sP').value;if(!n){$('#lMsg').textContent='Isi nama admin.';return}if(p.length<6){$('#lMsg').textContent='Password minimal 6 karakter.';return}if(p!==$('#sP2').value){$('#lMsg').textContent='Ulangi password tidak sama.';return}
+      $('#lGo').disabled=true;r=await api('setupAdmin',{nama:n,password:p,remember:rem},true)}
+    else{const n=$('#lN').value,p=$('#lP').value;if(!n){$('#lMsg').textContent='Pilih nama.';return}if(!p){$('#lMsg').textContent='Isi password.';return}
+      $('#lGo').disabled=true;r=await api('login',{nama:n,password:p,remember:rem},true)}
+    saveAuth(r,rem);try{localStorage.setItem('bft_last',r.nama)}catch(x){}
+    $('#login').hidden=true;$('#lP').value='';$('#sP').value='';$('#sP2').value='';applyRole();fitted=false;showErr('');refresh();schedule();
+  }catch(x){$('#lMsg').textContent=x.message}finally{$('#lGo').disabled=false}});
+$('#lCfg').onclick=openCfg;
+const dAcc=$('#dAcc');
+$('#bAcc').onclick=()=>{if(!AUTH)return;$('#aT').textContent=AUTH.nama;$('#aRole').textContent=AUTH.role;['#aOld','#aNew','#aNew2'].forEach(x=>$(x).value='');$('#aPwMsg').textContent='';$('#aAddMsg').textContent='';dAcc.showModal();if(isAdm())loadUsers()};
+$('#aClose').onclick=()=>dAcc.close();
+$('#aOut').onclick=async()=>{try{await api('logout',{},true)}catch(e){}saveAuth(null);dAcc.close();S.devs=[];S.sum={};for(const id in S.markers){map.removeLayer(S.markers[id])}S.markers={};clearRoute(false);applyRole();render();showLogin()};
+$('#aPw').addEventListener('submit',async e=>{e.preventDefault();const n=$('#aNew').value;if(n.length<6){$('#aPwMsg').textContent='Password baru minimal 6 karakter.';return}if(n!==$('#aNew2').value){$('#aPwMsg').textContent='Ulangi password tidak sama.';return}
+  try{await api('changePassword',{old:$('#aOld').value,password:n},true);$('#aPwMsg').textContent='Password berhasil diganti.';['#aOld','#aNew','#aNew2'].forEach(x=>$(x).value='')}catch(x){$('#aPwMsg').textContent='Gagal: '+x.message}});
+async function loadUsers(){const tb=$('#aUsers');tb.innerHTML='<tr><td colspan="6" class="mut">Memuat…</td></tr>';
+  try{const us=await api('userList');tb.innerHTML=us.map((u,i)=>`<tr data-i="${i}"><td><b>${esc(u.nama)}</b></td><td><select class="uR">${['Admin','Operator','Viewer'].map(r=>`<option${r===u.role?' selected':''}>${r}</option>`).join('')}</select></td><td><input type="checkbox" class="uA"${u.aktif?' checked':''} style="min-height:auto;width:18px;height:18px"></td><td><input type="text" class="uP" placeholder="kosongkan" style="width:130px"></td><td class="note">${u.login_terakhir?fmtDT(u.login_terakhir):'–'}</td><td><button class="btn uS" type="button">Simpan</button></td></tr>`).join('');
+    tb._us=us}catch(x){tb.innerHTML=`<tr><td colspan="6">${esc(x.message)}</td></tr>`}}
+$('#aUsers').addEventListener('click',async e=>{const b=e.target.closest('.uS');if(!b)return;const tr=b.closest('tr'),u=$('#aUsers')._us[Number(tr.dataset.i)];const pw=tr.querySelector('.uP').value;
+  if(pw&&pw.length<6){b.textContent='Min 6 huruf';return}b.disabled=true;b.textContent='…';
+  try{await api('userSave',{nama:u.nama,role:tr.querySelector('.uR').value,aktif:tr.querySelector('.uA').checked,password:pw},true);b.textContent='Tersimpan';tr.querySelector('.uP').value=''}catch(x){b.textContent='Gagal';$('#aAddMsg').textContent=x.message}finally{b.disabled=false;setTimeout(()=>b.textContent='Simpan',2000)}});
+$('#aAdd').addEventListener('submit',async e=>{e.preventDefault();const n=$('#nN').value.trim(),p=$('#nP').value;if(!n){$('#aAddMsg').textContent='Isi nama.';return}if(p.length<6){$('#aAddMsg').textContent='Password minimal 6 karakter.';return}
+  try{await api('userSave',{isNew:true,nama:n,role:$('#nR').value,password:p},true);$('#aAddMsg').textContent=`${n} ditambahkan. Berikan password awal ke yang bersangkutan.`;$('#nN').value='';$('#nP').value='';loadUsers()}catch(x){$('#aAddMsg').textContent='Gagal: '+x.message}});
+
+if(!CFG.url)openCfg();else if(!AUTH)showLogin();else{applyRole();refresh();schedule()}
 chart();pbUI();
 }
 </script>
