@@ -175,6 +175,13 @@ footer{font-size:12.5px;color:var(--mut)}
     <label class="f">APP_KEY<input type="password" id="cKey" autocomplete="off"></label>
     <label class="f">Refresh otomatis (detik)<input type="number" id="cInt" min="10" max="300" value="20"></label>
   </div>
+  <div style="background:var(--soft);border-radius:12px;padding:12px;margin-bottom:12px">
+    <b style="font-size:14px">Bagikan ke HP / tim</b>
+    <p class="note" style="margin:2px 0 8px">Link ini berisi URL GAS (dan APP_KEY kalau dicentang). Siapa pun yang membuka link langsung tersambung, jadi kirim hanya ke orang internal.</p>
+    <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:8px"><input type="checkbox" id="cInc" checked style="min-height:auto;width:18px;height:18px"> Sertakan APP_KEY</label>
+    <div class="ctl"><button class="btn" type="button" id="cShare">Salin link setup</button></div>
+    <input type="text" id="cLink" readonly style="width:100%;margin-top:8px;display:none;font-size:13px">
+  </div>
   <div class="msg" id="cMsg" aria-live="polite"></div>
   <div class="ctl" style="justify-content:flex-end"><button class="btn" value="cancel" formnovalidate>Batal</button><button class="btn" type="button" id="cTest">Tes koneksi</button><button class="btn pri" id="cSave" value="ok">Simpan</button></div>
 </form></dialog>
@@ -209,6 +216,11 @@ const localYMD=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
 function hav(a1,o1,a2,o2){const r=Math.PI/180,dA=(a2-a1)*r,dO=(o2-o1)*r,h=Math.sin(dA/2)**2+Math.cos(a1*r)*Math.cos(a2*r)*Math.sin(dO/2)**2;return 2*6371000*Math.asin(Math.sqrt(h))}
 
 let CFG={};try{CFG=JSON.parse(localStorage.getItem('bft_cfg'))||{}}catch(e){CFG={}}
+const PAGES_URL='https://rovansyahriza-crv.github.io/fleet-track/';
+{const h=new URLSearchParams(location.hash.slice(1));
+ if(h.get('gas')){CFG=Object.assign({interval:20},CFG,{url:h.get('gas')});if(h.has('key'))CFG.key=h.get('key');
+  try{localStorage.setItem('bft_cfg',JSON.stringify(CFG))}catch(e){}
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
 const S={devs:[],fuel:[],sum:{},sel:null,markers:{},route:null,pb:{i:0,run:false},lastSum:0,timer:null};
 
 async function api(action,params,post){
@@ -318,9 +330,14 @@ $('#bRef').onclick=()=>{S.lastSum=0;refresh()};
 
 /* pengaturan */
 const dCfg=$('#dCfg');
-function openCfg(){$('#cUrl').value=CFG.url||'';$('#cKey').value=CFG.key||'';$('#cInt').value=CFG.interval||20;$('#cMsg').textContent='';dCfg.showModal()}
+function openCfg(){$('#cLink').style.display='none';$('#cUrl').value=CFG.url||'';$('#cKey').value=CFG.key||'';$('#cInt').value=CFG.interval||20;$('#cMsg').textContent='';dCfg.showModal()}
 $('#bCfg').onclick=openCfg;
 $('#cTest').onclick=async()=>{const old=CFG;CFG={url:$('#cUrl').value.trim(),key:$('#cKey').value};$('#cMsg').textContent='Mengetes…';try{const r=await api('ping');$('#cMsg').textContent='Tersambung. Server Traccar: '+r.server}catch(e){$('#cMsg').textContent='Gagal: '+e.message}CFG=old};
+$('#cShare').onclick=async()=>{const u=$('#cUrl').value.trim();if(!/^https:\/\/script\.google\.com\//.test(u)){$('#cMsg').textContent='Isi URL Web App GAS yang benar dulu.';return}
+  const base=/^https?:$/.test(location.protocol)?location.origin+location.pathname:PAGES_URL;
+  const link=base+'#gas='+encodeURIComponent(u)+($('#cInc').checked&&$('#cKey').value?'&key='+encodeURIComponent($('#cKey').value):'');
+  const box=$('#cLink');box.value=link;box.style.display='block';
+  try{await navigator.clipboard.writeText(link);$('#cMsg').textContent='Link disalin. Tempel ke WA lalu buka di HP.'}catch(e){box.select();$('#cMsg').textContent='Salin link di kotak bawah tombol secara manual.'}};
 $('#cfgF').addEventListener('submit',e=>{if(e.submitter&&e.submitter.value!=='ok')return;CFG={url:$('#cUrl').value.trim(),key:$('#cKey').value,interval:Number($('#cInt').value)||20};try{localStorage.setItem('bft_cfg',JSON.stringify(CFG))}catch(x){}fitted=false;S.lastSum=0;schedule();refresh()});
 
 /* ubah unit */
