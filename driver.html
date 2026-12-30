@@ -30,8 +30,9 @@ label.f{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--mut)}lab
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 1px 2px #141a330f,0 8px 24px #141a330a}
 .r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .msg{font-size:14px;min-height:20px}.err{color:var(--red);font-weight:500}
-.pw{position:relative;display:block}.pw input{padding-right:50px}
+.pw{position:relative;display:block;width:100%}.pw input{width:100%;padding-right:50px}
 .pw .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:var(--mut);cursor:pointer;display:grid;place-items:center;border-radius:10px;padding:0}
+input::-ms-reveal,input::-ms-clear{display:none}
 .pw .eye:hover{color:var(--brand)}.pw .eye svg{width:22px;height:22px}
 dialog{border:0;border-radius:20px;padding:22px;width:calc(100% - 32px);max-width:420px;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0005}dialog::backdrop{background:#0d1124aa}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
