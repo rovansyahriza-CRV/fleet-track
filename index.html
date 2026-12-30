@@ -273,8 +273,15 @@ const ago=s=>{if(!s)return'–';const m=Math.round((Date.now()-new Date(s))/6000
 const localYMD=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
 function hav(a1,o1,a2,o2){const r=Math.PI/180,dA=(a2-a1)*r,dO=(o2-o1)*r,h=Math.sin(dA/2)**2+Math.cos(a1*r)*Math.cos(a2*r)*Math.sin(dO/2)**2;return 2*6371000*Math.asin(Math.sqrt(h))}
 
+/* ====== PENGATURAN SERVER BAWAAN ======
+   Isi URL Web App GAS (berakhiran /exec) dan APP_KEY di sini, supaya pengguna cukup membuka
+   https://fleet.fusion4app.com/ lalu login, tanpa link setup.
+   Data tetap aman karena semua data hanya bisa dibuka setelah login. */
+const DEFAULT_CFG={url:'https://script.google.com/macros/s/AKfycbzgta6isbWXuhhL3eaniNr3WYwlOJyePSGVWbjvaMc43GfoEVfjzIQkLRbF4t9eD91B/exec',key:'BimaTrack',interval:20};
+/* ====================================== */
 let CFG={};try{CFG=JSON.parse(localStorage.getItem('bft_cfg'))||{}}catch(e){CFG={}}
-const PAGES_URL='https://rovansyahriza-crv.github.io/fleet-track/';
+if(!CFG.url&&DEFAULT_CFG.url)CFG=Object.assign({},DEFAULT_CFG);
+const PAGES_URL='https://fleet.fusion4app.com/';
 {const h=new URLSearchParams(location.hash.slice(1));
  if(h.get('gas')){CFG=Object.assign({interval:20},CFG,{url:h.get('gas')});if(h.has('key'))CFG.key=h.get('key');
   try{localStorage.setItem('bft_cfg',JSON.stringify(CFG))}catch(e){}
