@@ -81,7 +81,7 @@ body[data-role=Viewer] .w-only,body:not([data-role=Admin]) .a-only{display:none!
   </div>
   <div class="live"><i class="dot" id="dot"></i><span id="upd">Belum tersambung</span></div>
   <button class="btn acc" id="bAcc" hidden><i class="av" id="accIni"></i><span id="accName"></span></button>
-  <button class="btn" id="bRef">Refresh</button><button class="btn pri" id="bCfg">Pengaturan</button>
+  <button class="btn" id="bRef">Refresh</button><button class="btn pri a-only" id="bCfg">Pengaturan</button>
 </div></header>
 
 <section class="hero">
@@ -222,7 +222,7 @@ footer{font-size:12.5px;color:var(--mut)}
     </form>
     <p class="note">Admin: semua akses + kelola pengguna. Operator: lihat + catat BBM dan servis. Viewer: hanya lihat.</p>
   </div>
-  <div class="ctl" style="justify-content:space-between;margin-top:14px"><button class="btn" type="button" id="aOut" style="color:var(--red)">Keluar</button><button class="btn" type="button" id="aClose">Tutup</button></div>
+  <div class="ctl" style="justify-content:space-between;margin-top:14px"><span class="ctl"><button class="btn" type="button" id="aOut" style="color:var(--red)">Keluar</button><button class="btn a-only" type="button" id="aCfg">Pengaturan server</button></span><button class="btn" type="button" id="aClose">Tutup</button></div>
 </div></dialog>
 
 <dialog id="dCfg"><form method="dialog" id="cfgF">
@@ -495,7 +495,8 @@ $('#lF').addEventListener('submit',async e=>{e.preventDefault();const rem=$('#lR
     saveAuth(r,rem);try{localStorage.setItem('bft_last',r.nama)}catch(x){}
     $('#login').hidden=true;$('#lP').value='';$('#sP').value='';$('#sP2').value='';applyRole();fitted=false;showErr('');refresh();schedule();
   }catch(x){$('#lMsg').textContent=x.message}finally{$('#lGo').disabled=false}});
-$('#lCfg').onclick=openCfg;
+$('#lCfg').onclick=openCfg;if(DEFAULT_CFG.url)$('#lCfg').style.display='none';
+$('#aCfg').onclick=()=>{dAcc.close();openCfg()};
 const dAcc=$('#dAcc');
 $('#bAcc').onclick=()=>{if(!AUTH)return;$('#aT').textContent=AUTH.nama;$('#aRole').textContent=AUTH.role;['#aOld','#aNew','#aNew2'].forEach(x=>$(x).value='');$('#aPwMsg').textContent='';$('#aAddMsg').textContent='';dAcc.showModal();if(isAdm())loadUsers()};
 $('#aClose').onclick=()=>dAcc.close();
