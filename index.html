@@ -59,6 +59,9 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:10px;bord
 .lmark{position:fixed;width:min(520px,80vw);right:-8vw;bottom:-10vw;opacity:.08;pointer-events:none}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px}.chk input{min-height:auto;width:18px;height:18px;accent-color:var(--navy)}
 .linkbtn{background:none;border:0;color:var(--mut);font-size:13px;text-decoration:underline;cursor:pointer;margin-top:14px;padding:6px 0}
+.pw{position:relative;display:block}.pw input{padding-right:50px}
+.pw .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:var(--mut);cursor:pointer;display:grid;place-items:center;border-radius:10px;padding:0}
+.pw .eye:hover{color:var(--brand)}.pw .eye svg{width:22px;height:22px}
 body[data-role=Viewer] .w-only,body:not([data-role=Admin]) .a-only{display:none!important}
 .hero{background:var(--band);color:#fff;position:relative;overflow:hidden}
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--red) 0 22%,transparent 22%)}
@@ -186,10 +189,10 @@ footer{font-size:12.5px;color:var(--mut)}
   <div class="lcard">
     <span class="lp"><img id="lLogo" alt="Fusion Four"></span>
     <h2 id="lT">Masuk ke Fleet Track</h2>
-    <p class="note" id="lSub" style="margin:4px 0 0">Pilih nama Anda dan masukkan password.</p>
+    <p class="note" id="lSub" style="margin:4px 0 0">Masukkan nama pengguna dan password Anda.</p>
     <form id="lF">
       <div id="lLogin" style="display:grid;gap:14px">
-        <label class="f">Nama<select id="lN"></select></label>
+        <label class="f">Nama pengguna<input type="text" id="lN" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40"></label>
         <label class="f">Password<input type="password" id="lP" autocomplete="current-password"></label>
       </div>
       <div id="lSetup" style="display:none;gap:14px">
@@ -473,6 +476,12 @@ function chart(){const s=$('#spd'),W=s.clientWidth,H=s.clientHeight;if(!W)return
 const roC=new ResizeObserver(chart);roC.observe($('#spdw'));
 
 /* mulai */
+/* tombol lihat password */
+{const on='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+ off='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A16.6 16.6 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+ document.querySelectorAll('input[type=password]').forEach(inp=>{const w=document.createElement('span');w.className='pw';inp.parentNode.insertBefore(w,inp);w.appendChild(inp);
+  const b=document.createElement('button');b.type='button';b.className='eye';b.innerHTML=on;b.setAttribute('aria-label','Tampilkan password');w.appendChild(b);
+  b.addEventListener('click',e=>{e.preventDefault();const show=inp.type==='password';inp.type=show?'text':'password';b.innerHTML=show?off:on;b.setAttribute('aria-label',show?'Sembunyikan password':'Tampilkan password');inp.focus()})})}
 /* login & akun */
 const logoSrc=document.querySelector('.plate img').src;$('#lLogo').src=logoSrc;$('#lMark').src=document.querySelector('.hero .mark').src;
 let setupMode=false;
@@ -483,17 +492,16 @@ async function showLogin(msg){
   try{const r=await api('users');setupMode=r.needSetup;
     $('#lLogin').style.display=setupMode?'none':'grid';$('#lSetup').style.display=setupMode?'grid':'none';
     $('#lT').textContent=setupMode?'Buat akun Admin pertama':'Masuk ke Fleet Track';
-    $('#lSub').textContent=setupMode?'Belum ada pengguna. Akun ini akan menjadi Admin yang bisa menambah pengguna lain.':'Pilih nama Anda dan masukkan password.';
+    $('#lSub').textContent=setupMode?'Belum ada pengguna. Akun ini akan menjadi Admin yang bisa menambah pengguna lain.':'Masukkan nama pengguna dan password Anda.';
     $('#lGo').textContent=setupMode?'Buat akun & masuk':'Masuk';
-    $('#lN').innerHTML=r.names.map(n=>`<option>${esc(n)}</option>`).join('');
-    let last='';try{last=localStorage.getItem('bft_last')||''}catch(e){}if(last&&r.names.includes(last))$('#lN').value=last;
+    let last='';try{last=localStorage.getItem('bft_last')||''}catch(e){}if(last&&!$('#lN').value)$('#lN').value=last;
   }catch(e){$('#lSub').textContent='';$('#lMsg').textContent=e.message}
 }
 $('#lF').addEventListener('submit',async e=>{e.preventDefault();const rem=$('#lR').checked;$('#lMsg').textContent='';
   try{let r;
     if(setupMode){const n=$('#sN').value.trim(),p=$('#sP').value;if(!n){$('#lMsg').textContent='Isi nama admin.';return}if(p.length<6){$('#lMsg').textContent='Password minimal 6 karakter.';return}if(p!==$('#sP2').value){$('#lMsg').textContent='Ulangi password tidak sama.';return}
       $('#lGo').disabled=true;r=await api('setupAdmin',{nama:n,password:p,remember:rem},true)}
-    else{const n=$('#lN').value,p=$('#lP').value;if(!n){$('#lMsg').textContent='Pilih nama.';return}if(!p){$('#lMsg').textContent='Isi password.';return}
+    else{const n=$('#lN').value.trim(),p=$('#lP').value;if(!n){$('#lMsg').textContent='Isi nama pengguna.';return}if(!p){$('#lMsg').textContent='Isi password.';return}
       $('#lGo').disabled=true;r=await api('login',{nama:n,password:p,remember:rem},true)}
     if(r.role==='Driver'){saveAuth(r,rem);location.href='driver.html';return}
     saveAuth(r,rem);try{localStorage.setItem('bft_last',r.nama)}catch(x){}
