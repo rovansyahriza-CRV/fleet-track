@@ -253,4 +253,39 @@ $('#dAgain').onclick=()=>{['#fL','#fT','#fO','#fS','#fC'].forEach(x=>$(x).value=
 if(!AUTH)showLogin();else if(AUTH.role==='Viewer'){saveAuth(null);showLogin('Akun Viewer tidak bisa input nota.')}else start();
 }
 </script>
+<style id="gradTheme">
+/* Tema gradasi Fusion Four: navy pekat ke navy logo, berakhir merah di sudut kanan atas */
+:root{--grad:linear-gradient(135deg,#141B3D 0%,#1F2A57 34%,#2D3C73 62%,#6B2F5E 86%,#E02C2B 112%);
+--gradBtn:linear-gradient(135deg,#2D3C73 0%,#3B4F95 55%,#C42B3A 130%);
+--gradSoft:linear-gradient(135deg,light-dark(#2D3C7314,#AEB9EE1f),light-dark(#E02C2B12,#E02C2B1f));
+--gradEdge:linear-gradient(135deg,light-dark(#2D3C7355,#AEB9EE55),light-dark(#E3E5EE,#262C4B) 45%,light-dark(#E02C2B40,#E02C2B66))}
+body{background:radial-gradient(1100px 520px at 100% 0,light-dark(#E02C2B0d,#E02C2B14),transparent 60%),radial-gradient(900px 600px at 0 30%,light-dark(#2D3C7312,#2D3C7333),transparent 60%),var(--bg);background-attachment:fixed}
+.topbar,header.top{background:var(--grad);background-size:140% 100%;border-bottom:0;color:#fff;box-shadow:0 6px 24px #0d112440}
+.topbar .prod b,header.top .ttl b{color:#fff}.topbar .prod span,header.top .ttl span,.topbar .live{color:#C9D0F0}.topbar .prod{border-left-color:#ffffff33}
+.topbar .btn,header.top .btn{background:#ffffff14;border-color:#ffffff30;color:#fff;backdrop-filter:blur(6px)}
+.topbar .btn:hover,header.top .btn:hover{background:#ffffff24;border-color:#ffffff66}
+.topbar .btn.pri{background:#fff;border-color:#fff;color:#1F2A57}
+.topbar .av{background:linear-gradient(135deg,#fff,#DCE2F2);color:#1F2A57}
+a.btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.hero{background:var(--grad);background-attachment:scroll}
+.hero>.wrap{position:relative}.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(520px 260px at 88% 10%,#E02C2B40,transparent 70%),radial-gradient(600px 300px at 10% 120%,#4A62B033,transparent 70%);pointer-events:none}
+.hero::after{background:linear-gradient(90deg,#E02C2B,#E02C2B00 45%)}
+.kpi{background:linear-gradient(160deg,#ffffff1f,#ffffff08);border-color:#ffffff2a;backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 #ffffff26}
+.kpi.alert{background:linear-gradient(135deg,#FF5A4E,#C81E1D);border-color:#FF7B70}
+.card{border:1px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--gradEdge) border-box}
+.btn.pri{background:var(--gradBtn);border-color:transparent;color:#fff;box-shadow:0 4px 14px #2D3C7340}
+.btn.pri:hover{background:var(--gradBtn);filter:brightness(1.12)}
+h2{background:linear-gradient(90deg,var(--brand),light-dark(#6B2F5E,#F08A8A));-webkit-background-clip:text;background-clip:text;color:transparent}
+.big{background:linear-gradient(90deg,var(--brand),light-dark(#8A2F55,#F08A8A));-webkit-background-clip:text;background-clip:text;color:transparent}
+.big small{-webkit-text-fill-color:var(--mut)}
+.pbinfo div,.sum{background:var(--gradSoft)}
+.u[aria-pressed=true]{background:var(--gradSoft)}
+th{background:var(--gradSoft)}
+#login.login{background:var(--grad)}
+#login.login::before{content:"";position:fixed;inset:0;background:radial-gradient(600px 400px at 85% 15%,#E02C2B38,transparent 70%),radial-gradient(700px 500px at 10% 90%,#4A62B030,transparent 70%);pointer-events:none}
+.lcard{box-shadow:0 30px 80px #0008,0 0 0 1px #ffffff1a}
+dialog{background:linear-gradient(var(--card),var(--card)) padding-box,var(--gradEdge) border-box;border:1px solid transparent}
+.chip.bad{background:linear-gradient(135deg,#FF5A4E,#C81E1D)}
+.shot{background:var(--gradSoft)}
+</style>
 </body></html>
