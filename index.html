@@ -134,6 +134,22 @@ dialog h2{color:var(--brand)}
 .leaflet-control-layers,.leaflet-bar{border-radius:10px!important;border:0!important;box-shadow:0 2px 8px #0003!important}
 footer{font-size:12.5px;color:var(--mut)}
 </style>
+<style>
+.hos{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.hos .chead{margin-bottom:8px}.hos h3{font-size:15px}
+.hol{display:grid;gap:6px}
+.hoi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:9px 12px;border-radius:12px;background:var(--gradSoft,var(--soft));text-decoration:none;color:var(--ink);font-size:13.5px}
+.hoi small{color:var(--mut);font-size:12px}.hoi .pdf{grid-row:span 2;font-weight:700;color:var(--brand);font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--card)}
+.hoi:hover .pdf{border-color:var(--brand)}
+fieldset.hoc{border:1px solid var(--line);border-radius:12px;padding:8px 12px 10px;margin:0}fieldset.hoc legend{font-size:12.5px;font-weight:500;color:var(--mut);padding:0 6px}
+#hoC label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14px;border-bottom:1px solid var(--line);cursor:pointer}#hoC label:last-child{border-bottom:0}
+#hoC input{min-height:auto;width:19px;height:19px;flex:none;margin-top:2px;accent-color:var(--navy)}
+textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);resize:vertical;width:100%}
+.sig .f{font-size:12.5px;font-weight:500;color:var(--mut);margin-bottom:4px}
+.sig canvas{display:block;width:100%;height:130px;background:#fff;border:1px dashed var(--mut);border-radius:10px;touch-action:none;cursor:crosshair}
+.sig .linkbtn{margin-top:4px}
+#dHo{max-width:640px}.sigs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}@media(max-width:560px){.sigs{grid-template-columns:minmax(0,1fr)}}
+</style>
 <div class="wrap page">
   <div class="main">
     <div class="card mapcard"><div id="map" aria-label="Peta posisi unit"></div></div>
@@ -250,6 +266,23 @@ footer{font-size:12.5px;color:var(--mut)}
   <div class="ctl" style="justify-content:flex-end"><button class="btn" value="cancel" formnovalidate>Batal</button><button class="btn" type="button" id="cTest">Tes koneksi</button><button class="btn pri" id="cSave" value="ok">Simpan</button></div>
 </form></dialog>
 
+<dialog id="dHo"><form id="hoF" novalidate>
+  <h2 id="hoT">Serah terima unit</h2>
+  <p class="note" style="margin:4px 0 0">Diisi teknisi dan PIC armada setelah pemasangan GPS. Hasilnya tersimpan sebagai PDF di riwayat unit.</p>
+  <div id="hoBody" style="display:grid;gap:12px;margin:14px 0">
+    <div class="r2"><label class="f">IMEI GPS<input id="hoI" inputmode="numeric" maxlength="20"></label><label class="f">No. SIM<input id="hoS" inputmode="tel" maxlength="20" placeholder="08xx"></label></div>
+    <div class="r2"><label class="f">Teknisi (akun yang login)<input id="hoTk" maxlength="60" readonly tabindex="-1" style="background:var(--soft)"></label><label class="f">PIC armada<input id="hoP" maxlength="60" required></label></div>
+    <div class="r2"><label class="f">Tanggal pemasangan<input type="date" id="hoD" required></label><label class="f">Odometer di panel (km)<input type="number" id="hoO" min="0" step="1"></label></div>
+    <fieldset class="hoc"><legend>Checklist</legend><div id="hoC"></div><div class="note" id="hoCnt" aria-live="polite"></div></fieldset>
+    <label class="f">Catatan (opsional)<textarea id="hoN" maxlength="500" rows="2"></textarea></label>
+    <div class="sigs">
+      <div class="sig"><div class="f">Tanda tangan teknisi</div><canvas id="sgT" aria-label="Kotak tanda tangan teknisi"></canvas><button class="linkbtn" type="button" data-clr="sgT">Hapus</button></div>
+      <div class="sig"><div class="f">Tanda tangan PIC</div><canvas id="sgP" aria-label="Kotak tanda tangan PIC armada"></canvas><button class="linkbtn" type="button" data-clr="sgP">Hapus</button></div>
+    </div>
+  </div>
+  <div class="msg" id="hoMsg" aria-live="polite"></div>
+  <div class="ctl" style="justify-content:flex-end"><button class="btn" type="button" id="hoX">Tutup</button><button class="btn pri" type="submit" id="hoGo">Simpan &amp; buat PDF</button></div>
+</form></dialog>
 <dialog id="dU"><form method="dialog" id="uF">
   <h2 id="uT">Ubah unit</h2>
   <div style="display:grid;gap:12px;margin:14px 0">
@@ -292,7 +325,7 @@ const PAGES_URL='https://fleet.fusion4app.com/';
  if(h.get('gas')){CFG=Object.assign({interval:20},CFG,{url:h.get('gas')});if(h.has('key'))CFG.key=h.get('key');
   try{localStorage.setItem('bft_cfg',JSON.stringify(CFG))}catch(e){}
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
-const S={devs:[],fuel:[],sum:{},sel:null,markers:{},route:null,pb:{i:0,run:false},lastSum:0,timer:null};
+const S={devs:[],fuel:[],ho:[],sum:{},sel:null,markers:{},route:null,pb:{i:0,run:false},lastSum:0,timer:null};
 
 let AUTH=null;try{AUTH=JSON.parse(localStorage.getItem('bft_auth')||sessionStorage.getItem('bft_auth')||'null')}catch(e){AUTH=null}
 if(AUTH&&AUTH.exp&&AUTH.exp<Date.now())AUTH=null;
@@ -379,7 +412,8 @@ function detail(){
    <dt>Update posisi</dt><dd>${fmtDT(p.t)} (${ago(p.t)})</dd>
    <dt>Koordinat</dt><dd>${p.lat!=null?`<a href="https://www.google.com/maps?q=${p.lat},${p.lon}" target="_blank" rel="noopener">${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}</a>`:'–'}</dd>
   </dl>
-  <div class="ctl" style="margin-top:10px"><button class="btn pri w-only" data-edit="${d.id}">${isAdm()?'Ubah data unit':'Catat servis'}</button><button class="btn" data-route="${d.id}">Rute hari ini</button></div>`)
+  <div class="ctl" style="margin-top:10px"><button class="btn pri w-only" data-edit="${d.id}">${isAdm()?'Ubah data unit':'Catat servis'}</button><button class="btn" data-route="${d.id}">Rute hari ini</button></div>
+  ${hoSection(d)}`)
 }
 function svcTable(){setH($('#svc'),S.devs.map(d=>{const s=svc(d),u=d.unit;return`<tr><td><b>${esc(u.nama)}</b> <span class="mut">${esc(u.plat)}</span></td><td>${esc(u.jenis)}</td><td class="n">${nf0.format(d.odo_km)} km</td><td class="n">${d.hm==null?'–':nf1.format(d.hm)+' j'}</td><td class="n">${nf0.format(u.servis_km)} km / ${nf0.format(u.servis_jam)} j</td><td class="n">${sisa(s)}</td><td>${chip(s.st)}</td><td><button class="btn w-only" data-edit="${d.id}">${isAdm()?'Ubah':'Servis'}</button></td></tr>`}).join('')||'<tr><td colspan="8" class="mut">Belum ada unit</td></tr>')}
 function bbmTable(){setH($('#bbm'),S.devs.map(d=>{const a=fuelAct(d.id),sm=S.sum[d.id],k=d.unit.standar_kml||10,diff=a?(a.act-k)/k:null,bad=diff!=null&&diff<-.15;return`<tr><td><b>${esc(d.unit.nama)}</b></td><td class="n">${nf1.format(k)} km/L</td><td class="n">${sm?nf1.format(sm.distance_km/k)+' L':'–'}</td><td class="n">${a?nf1.format(a.act)+' km/L':'–'}</td><td class="n">${diff==null?'–':(diff>0?'+':'')+nf0.format(diff*100)+'%'}</td><td>${a?chip(bad?'Boros, cek':'OK'):'<span class="note">perlu 2x isi</span>'}</td></tr>`}).join(''))}
@@ -396,7 +430,7 @@ document.addEventListener('click',e=>{const ed=e.target.closest('[data-edit]');i
 async function refresh(){
   if(!AUTH||!$('#login').hidden)return;
   try{
-    const r=await api('live');S.devs=r.devices;S.fuel=r.fuel||[];
+    const r=await api('live');S.devs=r.devices;S.fuel=r.fuel||[];S.ho=r.handovers||[];
     if(S.sel==null&&S.devs.length)S.sel=S.devs[0].id;
     if(Date.now()-S.lastSum>180000){const t0=new Date();t0.setHours(0,0,0,0);const sm=await api('summary',{from:t0.toISOString(),to:new Date().toISOString()});S.sum={};sm.forEach(s=>S.sum[s.deviceId]=s);S.lastSum=Date.now()}
     showErr('');$('#upd').textContent='Live · update '+fmtT(new Date());render();drawMarkers();
@@ -525,6 +559,44 @@ $('#aUsers').addEventListener('click',async e=>{const b=e.target.closest('.uS');
 $('#aAdd').addEventListener('submit',async e=>{e.preventDefault();const n=$('#nN').value.trim(),p=$('#nP').value;if(!n){$('#aAddMsg').textContent='Isi nama.';return}if(p.length<6){$('#aAddMsg').textContent='Password minimal 6 karakter.';return}
   try{await api('userSave',{isNew:true,nama:n,role:$('#nR').value,password:p},true);$('#aAddMsg').textContent=`${n} ditambahkan. Berikan password awal ke yang bersangkutan.`;$('#nN').value='';$('#nP').value='';loadUsers()}catch(x){$('#aAddMsg').textContent='Gagal: '+x.message}});
 
+/* serah terima pemasangan GPS */
+const HO_ITEMS=['IMEI terdaftar di Traccar dan unit online','Merah ke listrik constant, lewat sekring','Hitam ke ground bodi, kencang','Oranye ke ACC, status Hidup/Mati terbaca benar','Kabel lain diisolasi, relay tidak dipasang','Alat terkunci, sisi SKY menghadap atas, tersembunyi','Tes jalan 3–5 km lolos, rute tampil di aplikasi','Nama, plat, jenis, batas kecepatan diisi di aplikasi','Odometer (dan HM untuk crane) disamakan dengan panel','Panel dashboard terpasang kembali rapi'];
+const fmtTgl=v=>{if(!v)return'–';if(v instanceof Date||/T/.test(String(v))){const d=new Date(v);return`${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()}`}const m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}/${m[1]}`:esc(v)};
+function hoSection(d){const h=S.ho.filter(x=>Number(x.deviceId)===d.id).slice().reverse();
+  return`<div class="hos"><div class="chead"><h3>Riwayat serah terima</h3><button class="btn w-only" data-ho="${d.id}" style="min-height:36px;padding:0 12px">+ Serah terima</button></div>
+  <div class="hol">${h.length?h.map(x=>`<a class="hoi" href="${esc(x.pdf_url)}" target="_blank" rel="noopener"><span><b>${fmtTgl(x.tanggal)}</b> · ${esc(x.teknisi)} ${x.lolos?'<span class="chip ok">Lolos</span>':'<span class="chip warn">Belum lengkap</span>'}</span><span class="pdf">PDF</span><small>PIC ${esc(x.pic)} · ${esc(x.checklist)} item</small></a>`).join(''):'<p class="note" style="margin:0">Belum ada berita acara serah terima untuk unit ini.</p>'}</div></div>`}
+function sigPad(cv){const c=cv.getContext('2d');let dr=false,has=false;
+  const fit=()=>{const r=cv.getBoundingClientRect(),k=Math.min(window.devicePixelRatio||1,2);cv.width=Math.max(1,r.width*k);cv.height=Math.max(1,r.height*k);c.setTransform(k,0,0,k,0,0);c.lineWidth=2.4;c.lineCap='round';c.lineJoin='round';c.strokeStyle='#141A33';has=false};
+  const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  cv.addEventListener('pointerdown',e=>{dr=true;try{cv.setPointerCapture(e.pointerId)}catch(x){}const[x,y]=pt(e);c.beginPath();c.moveTo(x,y);c.lineTo(x+.1,y+.1);c.stroke();has=true;e.preventDefault()});
+  cv.addEventListener('pointermove',e=>{if(!dr)return;const[x,y]=pt(e);c.lineTo(x,y);c.stroke();e.preventDefault()});
+  ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{dr=false}));
+  return{fit,has:()=>has,data:()=>has?cv.toDataURL('image/png'):''}}
+const SIG={sgT:sigPad($('#sgT')),sgP:sigPad($('#sgP'))};
+const dHo=$('#dHo');let hoId=null;
+$('#hoC').innerHTML=HO_ITEMS.map((t,i)=>`<label><input type="checkbox" data-i="${i}"><span>${esc(t)}</span></label>`).join('');
+function hoCount(){const n=[...$('#hoC').querySelectorAll('input')].filter(x=>x.checked).length;$('#hoCnt').textContent=n===HO_ITEMS.length?`${n} dari ${n} terpenuhi · LOLOS`:`${n} dari ${HO_ITEMS.length} terpenuhi · akan tercatat BELUM LENGKAP`;$('#hoCnt').style.color=n===HO_ITEMS.length?'var(--ok)':'var(--mut)'}
+$('#hoC').addEventListener('change',hoCount);
+function openHo(id){const d=S.devs.find(x=>x.id===id);if(!d)return;hoId=id;
+  $('#hoT').textContent='Serah terima: '+d.unit.nama+(d.unit.plat?' · '+d.unit.plat:'');
+  $('#hoI').value=d.uniqueId||'';$('#hoS').value='';$('#hoP').value='';$('#hoN').value='';$('#hoO').value=Math.round(d.odo_km||0)||'';$('#hoD').value=localYMD(new Date());
+  $('#hoTk').value=AUTH?AUTH.nama:'';
+  $('#hoC').querySelectorAll('input').forEach(x=>x.checked=false);hoCount();$('#hoMsg').textContent='';$('#hoGo').disabled=false;$('#hoGo').hidden=false;$('#hoBody').hidden=false;
+  dHo.showModal();requestAnimationFrame(()=>{SIG.sgT.fit();SIG.sgP.fit()})}
+dHo.addEventListener('click',e=>{const b=e.target.closest('[data-clr]');if(b)SIG[b.dataset.clr].fit()});
+$('#hoX').onclick=()=>dHo.close();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ho]');if(b)openHo(Number(b.dataset.ho))});
+$('#hoF').addEventListener('submit',async e=>{e.preventDefault();const m=$('#hoMsg');m.style.color='';
+  const tk=AUTH?AUTH.nama:'',pic=$('#hoP').value.trim();
+if(!pic){m.textContent='Isi nama PIC armada.';$('#hoP').focus();return}if(!$('#hoD').value){m.textContent='Isi tanggal pemasangan.';return}
+  const d=S.devs.find(x=>x.id===hoId);const checks=[...$('#hoC').querySelectorAll('input')].map(x=>x.checked);
+  $('#hoGo').disabled=true;m.textContent='Menyimpan dan membuat PDF…';
+  try{const r=await api('addHandover',{deviceId:hoId,nama_unit:d?d.unit.nama:'',plat:d?d.unit.plat:'',imei:$('#hoI').value.trim(),no_sim:$('#hoS').value.trim(),teknisi:tk,pic,tanggal:$('#hoD').value,odometer_km:$('#hoO').value,checks:JSON.stringify(checks),catatan:$('#hoN').value.trim(),ttd_teknisi:SIG.sgT.data(),ttd_pic:SIG.sgP.data()},true);
+    S.ho.push({waktu:new Date().toISOString(),deviceId:hoId,tanggal:$('#hoD').value,teknisi:tk,pic,lolos:r.lolos,checklist:r.checklist,pdf_url:r.pdf_url});
+    $('#det')._h=null;detail();
+    $('#hoBody').hidden=true;$('#hoGo').hidden=true;m.style.color='var(--ok)';
+    m.innerHTML=`Tersimpan (${esc(r.checklist)} item, ${r.lolos?'lolos':'belum lengkap'}). <a href="${esc(r.pdf_url)}" target="_blank" rel="noopener" style="color:var(--brand);font-weight:600">Buka PDF berita acara</a>`;
+  }catch(x){m.style.color='var(--red)';m.textContent='Gagal: '+x.message;$('#hoGo').disabled=false}});
 if(AUTH&&AUTH.role==='Driver'){location.href='driver.html'}else if(!CFG.url)openCfg();else if(!AUTH)showLogin();else{applyRole();refresh();schedule()}
 chart();pbUI();
 }

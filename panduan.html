@@ -75,6 +75,7 @@ figcaption{font-size:13px;color:#5E6482;padding:8px 6px 2px}
 .check input:checked+span{text-decoration:line-through;color:var(--mut)}
 .prog{margin-top:12px;height:8px;border-radius:99px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2D3C73,#E02C2B);transition:width .3s}
 .note{font-size:13px;color:var(--mut)}
+a.go{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--grad);color:#fff;font-weight:700;text-decoration:none;box-shadow:0 4px 14px #2D3C7340}
 footer{text-align:center;font-size:12.5px;color:var(--mut);padding-bottom:30px}
 @media(max-width:600px){.scroll table thead{display:none}.scroll table tr{display:grid;gap:2px;padding:10px 0;border-bottom:1px solid var(--line)}.scroll table tr:last-child{border-bottom:0}.scroll table td{border:0;padding:2px 0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px}.scroll table td::before{content:attr(data-l);font-size:12.5px;color:var(--mut);font-weight:500}.scroll table td:first-child{display:block;font-size:15.5px}.scroll table td:first-child::before{display:none}}
 @media print{.top,nav.toc{position:static}nav.toc,#bPrint,#bBack{display:none}body{background:#fff}section.card{break-inside:avoid-page;box-shadow:none}.hero,.top,.num,ol.steps>li::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
@@ -248,7 +249,8 @@ footer{text-align:center;font-size:12.5px;color:var(--mut);padding-bottom:30px}
 
 <section class="card" id="checklist">
   <div class="sh"><span class="num">9</span><h2>Checklist serah terima per unit</h2></div>
-  <p>Diisi teknisi dan PIC armada untuk setiap kendaraan, lalu disimpan bersama berkas unit.</p>
+  <p>Diisi teknisi dan PIC armada untuk setiap kendaraan. Untuk arsip resmi, isi di aplikasi: pilih unit, lalu <b>+ Serah terima</b>. Hasilnya tersimpan sebagai PDF di riwayat unit, lengkap dengan tanda tangan.</p>
+  <p><a class="go" href="./">Isi serah terima di aplikasi</a></p>
   <div class="blank"><span>Nama unit / plat:</span><span>IMEI:</span><span>No. SIM:</span><span>Teknisi:</span><span>Tanggal:</span></div>
   <ul class="check" id="chk">
     <li><label><input type="checkbox"><span>IMEI terdaftar di Traccar dan unit online</span></label></li>
@@ -263,7 +265,7 @@ footer{text-align:center;font-size:12.5px;color:var(--mut);padding-bottom:30px}
     <li><label><input type="checkbox"><span>Panel dashboard terpasang kembali rapi</span></label></li>
   </ul>
   <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
-  <p class="note" style="margin-top:8px"><b id="progT">0 dari 10 selesai.</b> Centang di sini hanya bantuan di layar dan hilang saat halaman ditutup; untuk arsip, cetak halaman ini.</p>
+  <p class="note" style="margin-top:8px"><b id="progT">0 dari 10 selesai.</b> Centang di sini hanya bantuan di layar dan hilang saat halaman ditutup; untuk arsip resmi, pakai form serah terima di aplikasi.</p>
 </section>
 </main>
 <footer>Fusion Four Fleet Track · Panduan pemasangan GPS GS10G</footer>
