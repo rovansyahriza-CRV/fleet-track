@@ -108,6 +108,10 @@ dialog{border:0;border-radius:20px;padding:22px;width:calc(100% - 32px);max-widt
 .sug li button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;text-align:left;border:0;background:none;padding:10px 10px;border-radius:10px;cursor:pointer;align-items:center}
 .sug li button:hover,.sug li button:focus-visible{background:var(--soft)}.sug b{font-size:15.5px}.sug small{color:var(--mut);font-size:12.5px}.sug .tag{grid-row:span 2;font-size:11.5px;font-weight:700;color:var(--brand);background:var(--soft);border-radius:8px;padding:3px 8px}
 .sug .emp{padding:10px;color:var(--mut);font-size:14px}
+.uchip .ufoto{grid-column:1/-1;width:100%;height:170px;object-fit:cover;border-radius:10px;margin-bottom:6px;display:block;background:var(--soft)}
+.uinfo{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0 0;font-size:14px}.uinfo dt{color:var(--mut)}.uinfo dd{margin:0;font-weight:600}
+.plat{display:inline-block;padding:2px 10px;border:2px solid var(--ink);border-radius:6px;letter-spacing:.06em;font-size:15px;background:var(--card)}
+.miss{color:var(--red);font-weight:600}
 .okbox{padding:12px 14px;border-radius:14px;background:light-dark(#E3F4EC,#173A2B);color:light-dark(#145238,#A7E8C6);font-size:14px}
 .linkbtn2{border:0;background:none;color:var(--brand);font-weight:700;text-decoration:underline;cursor:pointer;padding:0;font-size:14px}
 a.pdf{font-size:12.5px;font-weight:700;color:var(--brand)}
@@ -365,7 +369,7 @@ $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-ta
 const fmtJ=s=>{if(!s)return'–';const d=new Date(s);return`${p2(d.getHours())}:${p2(d.getMinutes())}`};
 const p2hPill=h=>h==='OK'?'<span class="pill ok">P2H OK</span>':h==='Catatan'?'<span class="pill warn">P2H ada catatan</span>':h==='Ditolak'?'<span class="pill bad">P2H ditolak</span>':'';
 function renderOp(){const a=D.aktif;show('#opAct',!!a);show('#opStart',!a);$('#coF').hidden=true;
-  if(a){stopScan();$('#aU').textContent=a.nama_unit;$('#aSince').textContent=`Mulai ${fmtD(a.mulai)}`+(a.odo_awal?` · odometer awal ${nf0.format(a.odo_awal)} km`:'');
+  if(a){stopScan();const au=D.units.find(x=>x.id===a.deviceId);$('#aU').innerHTML=esc(a.nama_unit)+(au&&au.plat?` <span class="plat" style="font-size:16px;vertical-align:4px">${esc(au.plat)}</span>`:'');$('#aSince').textContent=`Mulai ${fmtD(a.mulai)}`+(a.odo_awal?` · odometer awal ${nf0.format(a.odo_awal)} km`:'');
     $('#aP2h').innerHTML=(a.p2h_skor!=null?`<div class="skor ${esc(a.p2h_warna)}" style="margin-bottom:8px"><b>${String(a.p2h_skor).replace('.',',')}</b><span>Skor P2H · ${esc(a.p2h_warna)}${a.p2h_tipe!=='lengkap'?' (skor harian unit)':''}</span></div>`:'')+p2hPill(a.p2h_hasil)+` <span class="note">${esc(TIPE_T[a.p2h_tipe]||'')}</span>`+(a.p2h_pdf?` · <a class="pdf" href="${esc(a.p2h_pdf)}" target="_blank" rel="noopener">PDF</a>`:'')+(a.p2h_catatan?`<div class="note" style="margin-top:6px">${esc(a.p2h_catatan)}</div>`:'');
     $('#coOL').hidden=!a.odo_awal;
     const u=D.units.find(x=>x.id===a.deviceId);if(u){$('#fU').value=String(u.id);unitInfo()}}
@@ -385,7 +389,7 @@ function showSug(){const L=sugList(),el=$('#kSug');el.hidden=false;$('#kIn').set
 function hideSug(){$('#kSug').hidden=true;$('#kIn').setAttribute('aria-expanded','false')}
 $('#kIn').addEventListener('input',showSug);$('#kIn').addEventListener('focus',showSug);
 $('#kSug').addEventListener('click',e=>{const b=e.target.closest('[data-uid]');if(!b)return;const u=D.units.find(x=>x.id===Number(b.dataset.uid));$('#kIn').value=u?u.nama:'';hideSug();lookup({id:Number(b.dataset.uid)})});
-document.addEventListener('click',e=>{if(!e.target.closest('#pKode'))hideSug()});
+document.addEventListener('click',e=>{if(!e.target.closest('#pKode')&&!e.target.closest('#mKode'))hideSug()});
 $('#kGo').onclick=()=>{const L=sugList();if(!$('#kIn').value.trim()){showSug();return}if(L.length===1){hideSug();$('#kIn').value=L[0].nama;lookup({id:L[0].id});return}hideSug();lookup({kode:$('#kIn').value.trim()})};
 $('#kIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#kGo').click()}else if(e.key==='Escape')hideSug();else if(e.key==='ArrowDown'){const f=$('#kSug button');if(f){e.preventDefault();f.focus()}}});
 $('#kSug').addEventListener('keydown',e=>{const bs=[...$('#kSug').querySelectorAll('button')],i=bs.indexOf(document.activeElement);if(e.key==='ArrowDown'&&i<bs.length-1){e.preventDefault();bs[i+1].focus()}else if(e.key==='ArrowUp'){e.preventDefault();(i>0?bs[i-1]:$('#kIn')).focus()}else if(e.key==='Escape'){hideSug();$('#kIn').focus()}});
@@ -415,7 +419,10 @@ async function lookup(q){$('#uRes').innerHTML='<div class="infobox">Mencari unit
   try{const u=await api('findUnit',q);UNIT=u;ANS={};LASTQ=q;
     const w=u.p2h_blok?`<div class="warnbox" style="margin-top:8px">Unit ditandai TIDAK LAYAK: ${esc(u.p2h_blok)}. Hubungi Admin sebelum dipakai.</div>`:'';
     const busy=u.dipakai&&u.dipakai!==(AUTH&&AUTH.nama)?`<div class="infobox" style="margin-top:8px">Unit ini tercatat sedang dipakai <b>${esc(u.dipakai)}</b>. Kalau Anda lanjut, operasi ${esc(u.dipakai)} otomatis ditutup.</div>`:'';
-    $('#uRes').innerHTML=`<div class="uchip"><span><b>${esc(u.nama)}</b><br><small>${esc([u.plat,u.jenis,u.proyek].filter(Boolean).join(' · '))}</small></span><button class="btn" type="button" id="uChg" style="min-height:38px;padding:0 12px">Ganti</button></div>${w}${busy}`;
+    const odoT=u.odo_km>0?nf0.format(u.odo_km)+' km':'–',hmT=u.hm!=null&&u.hm>0?String(Math.round(u.hm*10)/10).replace('.',',')+' jam':'';
+    $('#uRes').innerHTML=`<div class="uchip">${u.foto?`<img class="ufoto" src="${esc(u.foto)}" alt="Foto ${esc(u.nama)}" referrerpolicy="no-referrer">`:''}<span><b>${esc(u.nama)}</b></span><button class="btn" type="button" id="uChg" style="min-height:38px;padding:0 12px">Ganti</button>
+      <dl class="uinfo"><dt>Plat nomor</dt><dd>${u.plat?`<b class="plat">${esc(u.plat)}</b>`:'<span class="miss">Belum diisi, minta Admin melengkapi</span>'}</dd><dt>Jenis</dt><dd>${esc(u.jenis||'–')}</dd>${u.proyek?`<dt>Proyek</dt><dd>${esc(u.proyek)}</dd>`:''}<dt>Odometer GPS</dt><dd>${odoT}</dd>${hmT?`<dt>Jam mesin</dt><dd>${hmT}</dd>`:''}</dl>
+      <p class="note" style="grid-column:1/-1;margin:2px 0 0">Cocokkan plat nomor dengan unit di depan Anda sebelum lanjut.</p></div>${w}${busy}`;
     $('#uChg').onclick=()=>resetStart();stopScan();$('#pQr').style.display='none';$('#pKode').hidden=true;
     if(u.p2h_blok){['#sP2h','#sOdo'].forEach(x=>$(x).hidden=true);$('#ciGo').hidden=true;return}
     TIPE=u.level||'lengkap';renderP2h();$('#sP2h').hidden=false;$('#sOdo').hidden=false;$('#ciGo').hidden=false;
