@@ -299,7 +299,7 @@ $('#bOut').onclick=async()=>{try{await api('logout',{},true)}catch(e){}saveAuth(
 /* data */
 let D={units:[],riwayat:[]};
 async function start(){
-  show('#vLogin',false);$('#bOut').hidden=false;$('#bPw').hidden=false;$('#hi').textContent='Halo, '+(AUTH?AUTH.nama:'');$('#tabs').hidden=false;
+  show('#vLogin',false);$('#bOut').hidden=false;$('#bPw').hidden=false;$('#hi').textContent='Halo, '+(AUTH?(AUTH.nama_asli||AUTH.nama):'');$('#tabs').hidden=false;
   $('#fMsg').textContent='Memuat data unit…';setTab(TAB);
   try{D=await api('driverInit');$('#fMsg').textContent='';
     {const op=u=>`<option value="${u.id}">${esc(u.nama)}${u.plat?' · '+esc(u.plat):''}</option>`,ps=[...new Set(D.units.map(u=>String(u.proyek||'').trim()))].sort((a,b)=>!a?1:!b?-1:a.localeCompare(b,'id'));

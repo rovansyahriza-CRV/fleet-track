@@ -260,14 +260,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   </form>
   <div class="a-only" id="aAdmin">
     <h3 style="margin:18px 0 8px">Kelola pengguna</h3>
-    <div class="scroll"><table class="stack"><thead><tr><th>Nama</th><th>Peran</th><th>Aktif</th><th>Password baru</th><th>Login terakhir</th><th></th></tr></thead><tbody id="aUsers"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Username</th><th>Nama asli</th><th>QRCode ID</th><th>Peran</th><th>Aktif</th><th>Password baru</th><th>Login terakhir</th><th></th></tr></thead><tbody id="aUsers"></tbody></table></div>
     <form id="aAdd" class="form" style="margin-top:12px;background:var(--soft);padding:12px;border-radius:12px">
       <b style="font-size:14px">Tambah pengguna</b>
-      <div class="r2"><label class="f">Nama<input id="nN" maxlength="40" required></label><label class="f">Peran<select id="nR"><option>Viewer</option><option>Driver</option><option>Operator</option><option>Admin</option></select></label></div>
+      <div class="r2"><label class="f">Username (untuk login)<input id="nN" maxlength="40" required autocomplete="off"></label><label class="f">Nama asli<input id="nA" maxlength="80" autocomplete="off"></label></div>
+      <div class="r2"><label class="f">QRCode ID SmartGate<input id="nQ" maxlength="40" autocomplete="off"></label><label class="f">Peran<select id="nR"><option>Viewer</option><option>Driver</option><option>Operator</option><option>Admin</option></select></label></div>
       <label class="f">Password awal (minimal 6)<input type="text" id="nP" required></label>
       <button class="btn pri" type="submit">Tambah</button><div class="msg" id="aAddMsg" aria-live="polite"></div>
     </form>
-    <p class="note">Admin: semua akses + kelola pengguna. Operator: lihat + catat BBM dan servis. Viewer: hanya lihat. Driver: hanya halaman <b>driver.html</b> untuk kirim nota BBM + foto.</p>
+    <p class="note">Username dipakai untuk login dan di semua catatan, tidak bisa diubah. Nama asli tampil di PDF P2H. QRCode ID disamakan dengan Fusion4 SmartGate untuk integrasi nanti.<br>Admin: semua akses + kelola pengguna. Operator: lihat + catat BBM dan servis. Viewer: hanya lihat. Driver: hanya halaman <b>driver.html</b> untuk kirim nota BBM + foto.</p>
   </div>
   <div class="ctl" style="justify-content:space-between;margin-top:14px"><span class="ctl"><button class="btn" type="button" id="aOut" style="color:var(--red)">Keluar</button><button class="btn a-only" type="button" id="aCfg">Pengaturan server</button><a class="btn" href="panduan.html" target="fleet_panduan">Panduan pemasangan</a><button class="btn a-only" type="button" id="aQr">Cetak QR semua unit</button></span><button class="btn" type="button" id="aClose">Tutup</button></div>
 </div></dialog>
@@ -581,14 +582,14 @@ $('#aClose').onclick=()=>dAcc.close();
 $('#aOut').onclick=async()=>{try{await api('logout',{},true)}catch(e){}saveAuth(null);dAcc.close();S.devs=[];S.sum={};for(const id in S.markers){map.removeLayer(S.markers[id])}S.markers={};clearRoute(false);applyRole();render();showLogin()};
 $('#aPw').addEventListener('submit',async e=>{e.preventDefault();const n=$('#aNew').value;if(n.length<6){$('#aPwMsg').textContent='Password baru minimal 6 karakter.';return}if(n!==$('#aNew2').value){$('#aPwMsg').textContent='Ulangi password tidak sama.';return}
   try{await api('changePassword',{old:$('#aOld').value,password:n},true);$('#aPwMsg').textContent='Password berhasil diganti.';['#aOld','#aNew','#aNew2'].forEach(x=>$(x).value='')}catch(x){$('#aPwMsg').textContent='Gagal: '+x.message}});
-async function loadUsers(){const tb=$('#aUsers');tb.innerHTML='<tr><td colspan="6" class="mut">Memuat…</td></tr>';
-  try{const us=await api('userList');tb.innerHTML=us.map((u,i)=>`<tr data-i="${i}"><td><b>${esc(u.nama)}</b></td><td><select class="uR">${['Admin','Operator','Viewer','Driver'].map(r=>`<option${r===u.role?' selected':''}>${r}</option>`).join('')}</select></td><td><input type="checkbox" class="uA"${u.aktif?' checked':''} style="min-height:auto;width:18px;height:18px"></td><td><input type="text" class="uP" placeholder="kosongkan" style="width:130px"></td><td class="note">${u.login_terakhir?fmtDT(u.login_terakhir):'–'}</td><td><button class="btn uS" type="button">Simpan</button></td></tr>`).join('');
-    tb._us=us}catch(x){tb.innerHTML=`<tr><td colspan="6">${esc(x.message)}</td></tr>`}}
+async function loadUsers(){const tb=$('#aUsers');tb.innerHTML='<tr><td colspan="8" class="mut">Memuat…</td></tr>';
+  try{const us=await api('userList');tb.innerHTML=us.map((u,i)=>`<tr data-i="${i}"><td><b>${esc(u.nama)}</b></td><td><input type="text" class="uN" value="${esc(u.nama_asli||'')}" maxlength="80" style="width:170px"></td><td><input type="text" class="uQ" value="${esc(u.qrcode_id||'')}" maxlength="40" style="width:120px"></td><td><select class="uR">${['Admin','Operator','Viewer','Driver'].map(r=>`<option${r===u.role?' selected':''}>${r}</option>`).join('')}</select></td><td><input type="checkbox" class="uA"${u.aktif?' checked':''} style="min-height:auto;width:18px;height:18px"></td><td><input type="text" class="uP" placeholder="kosongkan" style="width:130px"></td><td class="note">${u.login_terakhir?fmtDT(u.login_terakhir):'–'}</td><td><button class="btn uS" type="button">Simpan</button></td></tr>`).join('');
+    tb._us=us}catch(x){tb.innerHTML=`<tr><td colspan="8">${esc(x.message)}</td></tr>`}}
 $('#aUsers').addEventListener('click',async e=>{const b=e.target.closest('.uS');if(!b)return;const tr=b.closest('tr'),u=$('#aUsers')._us[Number(tr.dataset.i)];const pw=tr.querySelector('.uP').value;
   if(pw&&pw.length<6){b.textContent='Min 6 huruf';return}b.disabled=true;b.textContent='…';
-  try{await api('userSave',{nama:u.nama,role:tr.querySelector('.uR').value,aktif:tr.querySelector('.uA').checked,password:pw},true);b.textContent='Tersimpan';tr.querySelector('.uP').value=''}catch(x){b.textContent='Gagal';$('#aAddMsg').textContent=x.message}finally{b.disabled=false;setTimeout(()=>b.textContent='Simpan',2000)}});
-$('#aAdd').addEventListener('submit',async e=>{e.preventDefault();const n=$('#nN').value.trim(),p=$('#nP').value;if(!n){$('#aAddMsg').textContent='Isi nama.';return}if(p.length<6){$('#aAddMsg').textContent='Password minimal 6 karakter.';return}
-  try{await api('userSave',{isNew:true,nama:n,role:$('#nR').value,password:p},true);$('#aAddMsg').textContent=`${n} ditambahkan. Berikan password awal ke yang bersangkutan.`;$('#nN').value='';$('#nP').value='';loadUsers()}catch(x){$('#aAddMsg').textContent='Gagal: '+x.message}});
+  try{await api('userSave',{nama:u.nama,nama_asli:tr.querySelector('.uN').value.trim(),qrcode_id:tr.querySelector('.uQ').value.trim(),role:tr.querySelector('.uR').value,aktif:tr.querySelector('.uA').checked,password:pw},true);b.textContent='Tersimpan';tr.querySelector('.uP').value=''}catch(x){b.textContent='Gagal';$('#aAddMsg').textContent=x.message}finally{b.disabled=false;setTimeout(()=>b.textContent='Simpan',2000)}});
+$('#aAdd').addEventListener('submit',async e=>{e.preventDefault();const n=$('#nN').value.trim(),p=$('#nP').value;if(!n){$('#aAddMsg').textContent='Isi username.';return}if(p.length<6){$('#aAddMsg').textContent='Password minimal 6 karakter.';return}
+  try{await api('userSave',{isNew:true,nama:n,nama_asli:$('#nA').value.trim(),qrcode_id:$('#nQ').value.trim(),role:$('#nR').value,password:p},true);$('#aAddMsg').textContent=`${n} ditambahkan. Berikan username dan password awal ke yang bersangkutan.`;['#nN','#nA','#nQ','#nP'].forEach(x=>$(x).value='');loadUsers()}catch(x){$('#aAddMsg').textContent='Gagal: '+x.message}});
 
 /* proyek: filter dan pengelompokan unit */
 let PROJ='';try{PROJ=localStorage.getItem('bft_proj')||''}catch(e){}
