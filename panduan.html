@@ -100,7 +100,7 @@ footer{text-align:center;font-size:12.5px;color:var(--mut);padding-bottom:30px}
 </div></section>
 
 <nav class="toc" aria-label="Daftar bab"><div class="wrap">
-  <a href="#alat">Alat</a><a href="#persiapan">Persiapan</a><a href="#posisi">Posisi</a><a href="#kabel">Kabel</a><a href="#langkah">Langkah</a><a href="#tes">Tes</a><a href="#larangan">Larangan</a><a href="#masalah">Masalah</a><a href="#checklist">Checklist</a><a href="#qr">QR &amp; check-in</a>
+  <a href="#alat">Alat</a><a href="#persiapan">Persiapan</a><a href="#posisi">Posisi</a><a href="#kabel">Kabel</a><a href="#langkah">Langkah</a><a href="#model">Per model</a><a href="#tes">Tes</a><a href="#larangan">Larangan</a><a href="#masalah">Masalah</a><a href="#checklist">Checklist</a><a href="#qr">QR &amp; check-in</a>
 </div></nav>
 
 <main class="wrap">
@@ -202,8 +202,28 @@ footer{text-align:center;font-size:12.5px;color:var(--mut);padding-bottom:30px}
   <p>Urutannya di kendaraan: cari sekring dulu pakai multimeter, pasang fuse tap dan sambung ke kabel GPS, lalu ikat GPS di balik dashboard supaya tidak terlihat.</p>
 </section>
 
+<section class="card" id="model">
+  <div class="sh"><span class="num">6</span><h2>Titik sambung per model kendaraan</h2></div>
+  <p>Tabel ini titik awal untuk armada BIMA. Sebelum menyambung, cocokkan nomor dan nama sekring dengan label di tutup kotak sekring unit, lalu ukur: sekring untuk kabel merah harus <b>12V saat kunci OFF</b>, sekring untuk kabel oranye <b>0V saat kunci OFF dan 12V saat kunci ON</b>.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Model</th><th>Kotak sekring kabin</th><th>Oranye (ACC)</th><th>Merah (constant)</th><th>Jangan dipakai</th></tr></thead>
+    <tbody>
+      <tr><td>Gran Max (S400)</td><td>Bawah dashboard sisi pengemudi</td><td>No. 7 CIG 15A, cadangan No. 4 ACC 10A</td><td>No. 6 HORN/HAZ 10A</td><td>ECU-IG1 (airbag, ABS)</td></tr>
+      <tr><td>Triton (gen 5, 2015–2023)</td><td>Di balik glove box</td><td>No. 2 Cigarette lighter/accessory socket 15A</td><td>No. 13 Room lamp 15A</td><td>Ignition coil, engine control unit, control unit</td></tr>
+      <tr><td>Hilux (AN120/AN130, 2015–2019)</td><td>Bawah panel instrumen sisi kiri, di balik penutup</td><td>No. 21 P/OUTLET NO.1 15A</td><td>No. 7 TURN&amp;HAZ 10A</td><td>No. 18 A/BAG, METER</td></tr>
+      <tr><td>D-Max (RG, 2020–2024)</td><td>Di balik kantong penyimpanan kecil, dashboard sisi pengemudi</td><td>No. 38 AUDIO (ACC) 5A atau No. 31 ELEC (ACC) 5A</td><td>No. 33 ROOM (+B) 5A</td><td>No. 3 SRS (IG1)</td></tr>
+    </tbody></table></div>
+  <ul class="warn">
+    <li><b>D-Max:</b> colokan aksesori berlabel ACC SOCKET (+B), artinya selalu berlistrik. Jangan dipakai untuk kabel oranye, karena status mesin akan selalu terbaca Hidup.</li>
+    <li class="info"><b>Gran Max:</b> data diambil dari kembarannya, Toyota LiteAce/TownAce S400. Gran Max Indonesia bisa berbeda urutan menurut tahun dan varian.</li>
+    <li class="info"><b>Hilux:</b> susunan sekring berbeda menurut varian, mesin, dan pasar. Unit facelift 2020 ke atas perlu dicek ulang.</li>
+    <li class="info"><b>Tidak tercakup:</b> Triton generasi 2024 dan D-Max 2012–2019 punya susunan sekring lain. Ikuti label di unit dan langkah 4–5.</li>
+  </ul>
+  <p class="note" style="margin-top:10px">Sumber: <a href="https://toyota-club.net/files/techdata/fuse/liteacevan.htm" target="_blank" rel="noopener">Toyota-Club.Net LiteAce/TownAce 400</a> · <a href="https://fuse-box.info/mitsubishi/mitsubishi-l200-2020-2023-fuses/amp" target="_blank" rel="noopener">fuse-box.info L200/Triton 2020–2023</a> · <a href="https://www.autouserguide.com/toyota/toyota-hilux-2015-2019-fuse-box-diagrams-location/" target="_blank" rel="noopener">AutoUserGuide Hilux 2015–2019</a> · <a href="https://www.autouserguide.com/isuzu/isuzu-d-max-rg-2020-2024-fuse-box-diagrams-location/" target="_blank" rel="noopener">AutoUserGuide D-Max RG 2020–2024</a></p>
+</section>
+
 <section class="card" id="tes">
-  <div class="sh"><span class="num">6</span><h2>Tes setelah pemasangan</h2></div>
+  <div class="sh"><span class="num">7</span><h2>Tes setelah pemasangan</h2></div>
   <p>Unit dinyatakan lolos kalau 5 tes ini berhasil. Panel dashboard baru ditutup setelahnya.</p>
   <div class="scroll"><table>
     <thead><tr><th>Tes</th><th>Cara</th><th>Hasil yang benar</th></tr></thead>
@@ -218,7 +238,7 @@ footer{text-align:center;font-size:12.5px;color:var(--mut);padding-bottom:30px}
 </section>
 
 <section class="card" id="larangan">
-  <div class="sh"><span class="num">7</span><h2>Larangan dan keselamatan</h2></div>
+  <div class="sh"><span class="num">8</span><h2>Larangan dan keselamatan</h2></div>
   <ul class="warn">
     <li><b>Jangan pasang relay matikan mesin.</b> Perintah tidak sengaja atau gangguan alat bisa mematikan mesin saat kendaraan berjalan.</li>
     <li><b>Jangan ambil listrik dari colokan pemantik rokok.</b> Mati saat kunci OFF dan mudah dicabut.</li>
@@ -232,7 +252,7 @@ footer{text-align:center;font-size:12.5px;color:var(--mut);padding-bottom:30px}
 </section>
 
 <section class="card" id="masalah">
-  <div class="sh"><span class="num">8</span><h2>Masalah umum</h2></div>
+  <div class="sh"><span class="num">9</span><h2>Masalah umum</h2></div>
   <div class="scroll"><table>
     <thead><tr><th>Gejala</th><th>Kemungkinan penyebab</th><th>Solusi</th></tr></thead>
     <tbody>
@@ -248,7 +268,7 @@ footer{text-align:center;font-size:12.5px;color:var(--mut);padding-bottom:30px}
 </section>
 
 <section class="card" id="checklist">
-  <div class="sh"><span class="num">9</span><h2>Checklist serah terima per unit</h2></div>
+  <div class="sh"><span class="num">10</span><h2>Checklist serah terima per unit</h2></div>
   <p>Diisi teknisi dan PIC armada untuk setiap kendaraan. Untuk arsip resmi, isi di aplikasi: pilih unit, lalu <b>+ Serah terima</b>. Hasilnya tersimpan sebagai PDF di riwayat unit, lengkap dengan tanda tangan.</p>
   <p><a class="go toapp" href="./">Isi serah terima di aplikasi</a></p>
   <div class="blank"><span>Nama unit / plat:</span><span>IMEI:</span><span>No. SIM:</span><span>Teknisi:</span><span>Tanggal:</span></div>
@@ -269,7 +289,7 @@ footer{text-align:center;font-size:12.5px;color:var(--mut);padding-bottom:30px}
 </section>
 
 <section class="card" id="qr">
-  <div class="sh"><span class="num">10</span><h2>Stiker QR dan check-in driver</h2></div>
+  <div class="sh"><span class="num">11</span><h2>Stiker QR dan check-in driver</h2></div>
   <p>Setiap unit diberi stiker QR Fleet Track. Driver atau operator wajib check-in sebelum memakai unit, supaya km, overspeed, dan BBM tercatat atas namanya.</p>
   <ol class="steps">
     <li><div><b>Cetak stiker</b> (Admin): di aplikasi, pilih unit lalu <b>QR unit</b>, atau tombol akun → <b>Cetak QR semua unit</b>.</div></li>
