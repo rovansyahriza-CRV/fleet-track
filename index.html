@@ -658,9 +658,12 @@ const QR_CSS=`body{margin:0;font-family:"Plus Jakarta Sans",Arial,sans-serif;col
   @page{size:A4;margin:8mm}@media print{.bar{display:none}.g{padding:0;gap:5mm}}`;
 function qrSvg(url){const qr=qrcode(0,'M');qr.addData(url);qr.make();return qr.createSvgTag({cellSize:6,margin:2,scalable:true})}
 const QR_HEAD='<div class="h"><b>FLEET TRACK</b><span>Scan untuk check-in &amp; P2H</span></div>';
-$('#aQs').onclick=async()=>{const v=prompt('Jumlah kode stiker baru (9 = pas satu lembar A4).\nIsi 0 untuk cetak ulang semua kode yang belum dipakai.','9');if(v===null)return;const n=Math.round(Number(v));if(isNaN(n)||n<0||n>90){alert('Isi angka 0 sampai 90.');return}
+$('#aQs').onclick=async()=>{const v=prompt('Cetak stok QR kode:\n• 9 = buat 9 kode baru (pas satu lembar A4)\n• 1-9 = cetak nomor 001 sampai 009 (cetak ulang kalau sudah ada)\n• 0 = cetak ulang semua kode yang belum dipakai','9');if(v===null)return;
+  const rg=String(v).trim().match(/^(\d+)\s*(?:-|s\/d|sampai)\s*(\d+)$/i);let arg=null,n=0;
+  if(rg){const a=Number(rg[1]),b=Number(rg[2]);if(a<1||b<a||b-a+1>90){alert('Rentang tidak valid. Contoh: 1-9 (maksimal 90 kode).');return}arg={dari:a,sampai:b}}
+  else{n=Math.round(Number(v));if(isNaN(n)||n<0||n>90){alert('Isi jumlah 0 sampai 90, atau rentang seperti 1-9.');return}if(n>0)arg={jumlah:n}}
   const w=window.open('','_blank');if(!w){alert('Pop-up diblokir browser. Izinkan pop-up untuk situs ini.');return}w.document.write('<p style="font:16px system-ui;padding:20px">Menyiapkan QR…</p>');
-  try{const list=n>0?await api('qrStock',{jumlah:n},true):(await api('qrCodes')).filter(c=>!c.deviceId);
+  try{const list=arg?await api('qrStock',arg,true):(await api('qrCodes')).filter(c=>!c.deviceId);
     const base=new URL('driver.html',location.href).href;
     const card=c=>`<div class="c">${QR_HEAD}${qrSvg(`${base}#c=${c.kode}.${c.sig}`)}<div class="n">${esc(c.kode)}</div><div class="w">Plat<i></i><br>Jenis<i></i></div></div>`;
     w.document.open();w.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Stok QR Fleet Track</title><style>${QR_CSS}</style></head><body><div class="bar"><button onclick="print()">Cetak</button><span>${list.length} stiker kode${list.length?': '+esc(list[0].kode)+' sampai '+esc(list[list.length-1].kode):''}. Cetak A4 skala 100%. Pasang ke unit lewat Ubah unit, Kode stiker QR.</span></div><div class="g">${list.map(card).join('')}</div></body></html>`);w.document.close()}
