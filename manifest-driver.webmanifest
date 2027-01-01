@@ -1,6 +1,6 @@
 {
- "name": "Nota BBM \u00b7 Fusion Four Fleet Track",
- "short_name": "Nota BBM",
+ "name": "Fleet Operation \u00b7 Fusion Four Fleet Track",
+ "short_name": "Fleet Operation",
  "start_url": "driver.html",
  "scope": "./",
  "display": "standalone",
