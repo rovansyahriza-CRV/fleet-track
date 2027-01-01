@@ -270,7 +270,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     </form>
     <p class="note">Username dipakai untuk login dan di semua catatan, tidak bisa diubah. Nama asli tampil di PDF P2H. QRCode ID disamakan dengan Fusion4 SmartGate untuk integrasi nanti.<br>Admin: semua akses + kelola pengguna. Operator: lihat + catat BBM dan servis. Viewer: hanya lihat. Driver: hanya halaman <b>driver.html</b> untuk kirim nota BBM + foto.</p>
   </div>
-  <div class="ctl" style="justify-content:space-between;margin-top:14px"><span class="ctl"><button class="btn" type="button" id="aOut" style="color:var(--red)">Keluar</button><button class="btn a-only" type="button" id="aCfg">Pengaturan server</button><a class="btn" href="panduan.html" target="fleet_panduan">Panduan pemasangan</a><button class="btn a-only" type="button" id="aQr">Cetak QR semua unit</button></span><button class="btn" type="button" id="aClose">Tutup</button></div>
+  <div class="ctl" style="justify-content:space-between;margin-top:14px"><span class="ctl"><button class="btn" type="button" id="aOut" style="color:var(--red)">Keluar</button><button class="btn a-only" type="button" id="aCfg">Pengaturan server</button><a class="btn" href="panduan.html" target="fleet_panduan">Panduan pemasangan</a><button class="btn a-only" type="button" id="aQr">Cetak QR semua unit</button><button class="btn a-only" type="button" id="aQs">Cetak stok QR kode</button></span><button class="btn" type="button" id="aClose">Tutup</button></div>
 </div></dialog>
 
 <dialog id="dCfg"><form method="dialog" id="cfgF">
@@ -314,6 +314,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   <div style="display:grid;gap:12px;margin:14px 0">
     <div class="ufoto" id="uFotoBox"><img id="uFotoImg" alt="Foto kendaraan" hidden><span id="uFotoEmpty">Belum ada foto kendaraan</span>
       <div class="ufbar a-only"><label class="btn" id="uFotoLbl"><input type="file" id="uFoto" accept="image/*" capture="environment" hidden>Ambil / ganti foto</label><button class="btn" type="button" id="uFotoDel" hidden>Hapus foto</button></div></div>
+    <label class="f a-only">Kode stiker QR (Fleet code)<select id="uFc"><option value="">— belum pakai stiker kode —</option></select></label>
     <div class="r2"><label class="f">Nama<input id="uN" maxlength="60"></label><label class="f">Plat<input id="uP" maxlength="20"></label></div>
     <div class="r2"><label class="f">Jenis<select id="uJ"><option>LV</option><option>Truk</option><option>Crane</option></select></label><label class="f">Batas kecepatan (km/jam)<input type="number" id="uB" min="5" max="150"></label></div>
     <div class="r2"><label class="f">Odometer sekarang di panel (km)<input type="number" id="uO" min="0" step="1" placeholder="kosongkan jika tidak diubah"></label><label class="f">Jam mesin sekarang (HM)<input type="number" id="uH" min="0" step="0.1" placeholder="kosongkan jika tidak diubah"></label></div>
@@ -485,9 +486,9 @@ $('#cfgF').addEventListener('submit',e=>{if(e.submitter&&e.submitter.value!=='ok
 
 /* ubah unit */
 const dU=$('#dU');let editId=null;
-function openUnit(id){const d=S.devs.find(x=>x.id===id);if(!d)return;editId=id;const u=d.unit;$('#uT').textContent='Ubah unit: '+u.nama;$('#uN').value=u.nama;$('#uP').value=u.plat;$('#uJ').value=u.jenis;$('#uB').value=u.batas_kmj;$('#uO').value='';$('#uH').value='';$('#uIK').value=u.interval_km;$('#uIJ').value=u.interval_jam;$('#uS').value=u.standar_kml;$('#uPr').value=u.proyek||'';$('#uMsg').textContent='';UFOTO='';UDEL=false;showUFoto(u.foto);
+function openUnit(id){const d=S.devs.find(x=>x.id===id);if(!d)return;editId=id;const u=d.unit;$('#uT').textContent='Ubah unit: '+u.nama;$('#uN').value=u.nama;$('#uP').value=u.plat;$('#uJ').value=u.jenis;$('#uB').value=u.batas_kmj;$('#uO').value='';$('#uH').value='';$('#uIK').value=u.interval_km;$('#uIJ').value=u.interval_jam;$('#uS').value=u.standar_kml;$('#uPr').value=u.proyek||'';$('#uMsg').textContent='';UFOTO='';UDEL=false;showUFoto(u.foto);loadFc(u.fleet_code||'');
   const ro=!isAdm();dU.querySelectorAll('input,select').forEach(x=>x.disabled=ro);$('#uSave').style.display=ro?'none':'';$('#uT').textContent=(ro?'Catat servis: ':'Ubah unit: ')+u.nama;dU.showModal()}
-$('#uSave').onclick=async()=>{$('#uMsg').textContent=UFOTO?'Mengunggah foto dan menyimpan…':'Menyimpan…';try{await api('saveUnit',{deviceId:editId,nama:$('#uN').value,plat:$('#uP').value,jenis:$('#uJ').value,batas_kmj:$('#uB').value,odo_now:$('#uO').value,hm_now:$('#uH').value,interval_km:$('#uIK').value,interval_jam:$('#uIJ').value,standar_kml:$('#uS').value,proyek:$('#uPr').value.trim(),foto:UFOTO,hapus_foto:UDEL},true);dU.close();refresh()}catch(e){$('#uMsg').textContent='Gagal: '+e.message}};
+$('#uSave').onclick=async()=>{$('#uMsg').textContent=UFOTO?'Mengunggah foto dan menyimpan…':'Menyimpan…';try{await api('saveUnit',{deviceId:editId,nama:$('#uN').value,plat:$('#uP').value,jenis:$('#uJ').value,batas_kmj:$('#uB').value,odo_now:$('#uO').value,hm_now:$('#uH').value,interval_km:$('#uIK').value,interval_jam:$('#uIJ').value,standar_kml:$('#uS').value,proyek:$('#uPr').value.trim(),fleet_code:isAdm()?$('#uFc').value:undefined,foto:UFOTO,hapus_foto:UDEL},true);dU.close();refresh()}catch(e){$('#uMsg').textContent='Gagal: '+e.message}};
 $('#uSvc').onclick=async()=>{const d=S.devs.find(x=>x.id===editId);if(!d)return;$('#uMsg').textContent='Mencatat servis…';try{await api('serviceDone',{deviceId:editId,odometer_km:Math.round(d.odo_km),jam_mesin:d.hm==null?'':Math.round(d.hm*10)/10},true);$('#uMsg').textContent=`Servis dicatat di ${nf0.format(d.odo_km)} km.`;refresh()}catch(e){$('#uMsg').textContent='Gagal: '+e.message}};
 
 /* bbm */
@@ -647,18 +648,30 @@ document.addEventListener('click',async e=>{const c=e.target.closest('[data-clr]
     c.disabled=true;try{await api('p2hClear',{deviceId:id,catatan:why},true);const d=S.all.find(x=>x.id===id);if(d)d.unit.p2h_blok='';$('#det')._h=null;render()}catch(x){alert('Gagal: '+x.message);c.disabled=false}}
   const q=e.target.closest('[data-qr]');if(q)printQR([Number(q.dataset.qr)])});
 $('#aQr').onclick=()=>printQR(null);
+async function loadFc(cur){const sel=$('#uFc');sel.innerHTML=`<option value="">— belum pakai stiker kode —</option>`+(cur?`<option value="${esc(cur)}" selected>${esc(cur)} (terpasang di unit ini)</option>`:'');sel.value=cur;if(!isAdm())return;
+  try{const cs=await api('qrCodes');const free=cs.filter(c=>!c.deviceId);sel.insertAdjacentHTML('beforeend',free.map(c=>`<option value="${esc(c.kode)}">${esc(c.kode)}</option>`).join(''));sel.value=cur;if(!free.length&&!cur)sel.insertAdjacentHTML('beforeend','<option disabled>Stok kode habis, cetak stok QR dulu</option>')}catch(e){}}
+const QR_CSS=`body{margin:0;font-family:"Plus Jakarta Sans",Arial,sans-serif;color:#141A33}.bar{padding:14px 18px;display:flex;gap:12px;align-items:center;background:#F3F4F8}.bar button{font:inherit;font-weight:700;padding:10px 16px;border-radius:10px;border:0;background:#2D3C73;color:#fff;cursor:pointer}
+  .g{display:flex;flex-wrap:wrap;gap:8mm;padding:10mm}.c{width:60mm;box-sizing:border-box;border:1.5px solid #2D3C73;border-radius:5mm;overflow:hidden;text-align:center;break-inside:avoid;page-break-inside:avoid}
+  .h{background:linear-gradient(135deg,#1F2A57,#2D3C73 60%,#E02C2B 120%);color:#fff;padding:3mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}.h b{display:block;font-size:12pt;letter-spacing:.08em}.h span{font-size:8pt}
+  .c svg{width:46mm;height:46mm;margin:3mm auto 0;display:block}.n{font-size:15pt;font-weight:800;margin-top:1mm}.p{font-size:9pt;color:#5E6482}.k{font-size:8pt;color:#5E6482;padding:1.5mm 0 3mm}
+  .w{font-size:9pt;color:#5E6482;text-align:left;padding:1mm 5mm 3mm;line-height:1.9}.w i{display:inline-block;border-bottom:1px solid #9AA0B8;width:36mm;margin-left:1mm}
+  @page{size:A4;margin:8mm}@media print{.bar{display:none}.g{padding:0;gap:5mm}}`;
+function qrSvg(url){const qr=qrcode(0,'M');qr.addData(url);qr.make();return qr.createSvgTag({cellSize:6,margin:2,scalable:true})}
+const QR_HEAD='<div class="h"><b>FLEET TRACK</b><span>Scan untuk check-in &amp; P2H</span></div>';
+$('#aQs').onclick=async()=>{const v=prompt('Jumlah kode stiker baru (9 = pas satu lembar A4).\nIsi 0 untuk cetak ulang semua kode yang belum dipakai.','9');if(v===null)return;const n=Math.round(Number(v));if(isNaN(n)||n<0||n>90){alert('Isi angka 0 sampai 90.');return}
+  const w=window.open('','_blank');if(!w){alert('Pop-up diblokir browser. Izinkan pop-up untuk situs ini.');return}w.document.write('<p style="font:16px system-ui;padding:20px">Menyiapkan QR…</p>');
+  try{const list=n>0?await api('qrStock',{jumlah:n},true):(await api('qrCodes')).filter(c=>!c.deviceId);
+    const base=new URL('driver.html',location.href).href;
+    const card=c=>`<div class="c">${QR_HEAD}${qrSvg(`${base}#c=${c.kode}.${c.sig}`)}<div class="n">${esc(c.kode)}</div><div class="w">Plat<i></i><br>Jenis<i></i></div></div>`;
+    w.document.open();w.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Stok QR Fleet Track</title><style>${QR_CSS}</style></head><body><div class="bar"><button onclick="print()">Cetak</button><span>${list.length} stiker kode${list.length?': '+esc(list[0].kode)+' sampai '+esc(list[list.length-1].kode):''}. Cetak A4 skala 100%. Pasang ke unit lewat Ubah unit, Kode stiker QR.</span></div><div class="g">${list.map(card).join('')}</div></body></html>`);w.document.close()}
+  catch(x){w.document.body.innerHTML='<p style="font:16px system-ui;padding:20px;color:#E02C2B">Gagal: '+esc(x.message)+'</p>'}};
 async function printQR(ids){const w=window.open('','_blank');if(!w){alert('Pop-up diblokir browser. Izinkan pop-up untuk situs ini.');return}
   w.document.write('<p style="font:16px system-ui;padding:20px">Menyiapkan QR…</p>');
   try{let list=await api('qrList');if(ids)list=list.filter(x=>ids.includes(x.id));
     const base=new URL('driver.html',location.href).href;
-    const card=u=>{const url=`${base}#u=${u.id}.${u.sig}`;const qr=qrcode(0,'M');qr.addData(url);qr.make();
-      return`<div class="c"><div class="h"><b>FLEET TRACK</b><span>Scan untuk check-in &amp; P2H</span></div>${qr.createSvgTag({cellSize:6,margin:2,scalable:true})}<div class="n">${esc(u.nama)}</div><div class="p">${esc([u.plat,u.jenis].filter(Boolean).join(' · '))}</div><div class="k">Kode: ${esc(u.plat||u.nama)}</div></div>`};
-    w.document.open();w.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>QR unit Fleet Track</title><style>
-      body{margin:0;font-family:"Plus Jakarta Sans",Arial,sans-serif;color:#141A33}.bar{padding:14px 18px;display:flex;gap:12px;align-items:center;background:#F3F4F8}.bar button{font:inherit;font-weight:700;padding:10px 16px;border-radius:10px;border:0;background:#2D3C73;color:#fff;cursor:pointer}
-      .g{display:flex;flex-wrap:wrap;gap:8mm;padding:10mm}.c{width:62mm;border:1.5px solid #2D3C73;border-radius:5mm;overflow:hidden;text-align:center;break-inside:avoid;page-break-inside:avoid}
-      .h{background:linear-gradient(135deg,#1F2A57,#2D3C73 60%,#E02C2B 120%);color:#fff;padding:3mm}.h b{display:block;font-size:12pt;letter-spacing:.08em}.h span{font-size:8pt}
-      .c svg{width:46mm;height:46mm;margin:3mm auto 0;display:block}.n{font-size:15pt;font-weight:800;margin-top:1mm}.p{font-size:9pt;color:#5E6482}.k{font-size:8pt;color:#5E6482;padding:1.5mm 0 3mm}
-      @media print{.bar{display:none}.g{padding:0}}</style></head><body><div class="bar"><button onclick="print()">Cetak</button><span>${list.length} stiker. Tempel di dashboard, mudah dijangkau driver.</span></div><div class="g">${list.map(card).join('')}</div></body></html>`);w.document.close()}
+    const card=u=>{const url=u.fleet_code?`${base}#c=${u.fleet_code}.${u.kode_sig}`:`${base}#u=${u.id}.${u.sig}`;
+      return`<div class="c">${QR_HEAD}${qrSvg(url)}<div class="n">${esc(u.fleet_code||u.nama)}</div><div class="p">${esc([u.fleet_code?u.nama:'',u.plat,u.jenis].filter(Boolean).join(' · '))}</div><div class="k">Kode: ${esc(u.fleet_code||u.plat||u.nama)}</div></div>`};
+    w.document.open();w.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>QR unit Fleet Track</title><style>${QR_CSS}</style></head><body><div class="bar"><button onclick="print()">Cetak</button><span>${list.length} stiker, 9 per lembar A4. Cetak skala 100%, lalu tempel di sisi dalam kaca atau dashboard, mudah dijangkau driver.</span></div><div class="g">${list.map(card).join('')}</div></body></html>`);w.document.close()}
   catch(x){w.document.body.innerHTML='<p style="font:16px system-ui;padding:20px;color:#E02C2B">Gagal: '+esc(x.message)+'</p>'}}
 /* serah terima pemasangan GPS */
 const HO_ITEMS=['IMEI terdaftar di Traccar dan unit online','Merah ke listrik constant, lewat sekring','Hitam ke ground bodi, kencang','Oranye ke ACC, status Hidup/Mati terbaca benar','Kabel lain diisolasi, relay tidak dipasang','Alat terkunci, sisi SKY menghadap atas, tersembunyi','Tes jalan 3–5 km lolos, rute tampil di aplikasi','Nama, plat, jenis, batas kecepatan diisi di aplikasi','Odometer (dan HM untuk crane) disamakan dengan panel','Panel dashboard terpasang kembali rapi'];

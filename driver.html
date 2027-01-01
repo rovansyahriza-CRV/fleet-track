@@ -358,7 +358,7 @@ $('#dAgain').onclick=()=>{['#fL','#fT','#fO','#fS','#fC'].forEach(x=>$(x).value=
   show('#vDone',false);show('#vForm',true);unitInfo();getLoc()};
 /* ===== tab Operasi: check-in dengan QR / kode, P2H, check-out ===== */
 let TAB='op';
-function takeHash(){const h=new URLSearchParams(location.hash.slice(1));if(!h.get('u'))return false;try{sessionStorage.setItem('bft_qr',h.get('u'))}catch(e){}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return true}
+function takeHash(){const h=new URLSearchParams(location.hash.slice(1));const v=h.get('u')||(h.get('c')?'c='+h.get('c'):'');if(!v)return false;try{sessionStorage.setItem('bft_qr',v)}catch(e){}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return true}
 takeHash();
 window.addEventListener('hashchange',()=>{if(takeHash()&&AUTH&&D.units.length){if(D.aktif){setTab('op');$('#ciMsg').textContent=''}else{setTab('op');renderOp()}}});
 function setTab(t){TAB=t;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
@@ -383,7 +383,7 @@ function setMode(m){MODE=m;$('#mQr').setAttribute('aria-pressed',String(m==='qr'
 $('#mQr').onclick=()=>setMode('qr');$('#mKode').onclick=()=>setMode('kode');
 const normK=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 function sugList(){const q=normK($('#kIn').value),raw=$('#kIn').value.trim().toLowerCase();
-  return D.units.filter(u=>!q||[u.nama,u.plat].some(v=>normK(v).includes(q))||[u.proyek,u.jenis].some(v=>String(v||'').toLowerCase().includes(raw))).sort((a,b)=>String(a.nama).localeCompare(String(b.nama),'id',{numeric:true}))}
+  return D.units.filter(u=>!q||[u.nama,u.plat,u.fleet_code].some(v=>normK(v).includes(q))||[u.proyek,u.jenis].some(v=>String(v||'').toLowerCase().includes(raw))).sort((a,b)=>String(a.nama).localeCompare(String(b.nama),'id',{numeric:true}))}
 function showSug(){const L=sugList(),el=$('#kSug');el.hidden=false;$('#kIn').setAttribute('aria-expanded','true');
   el.innerHTML=L.length?L.slice(0,30).map(u=>`<li role="option"><button type="button" data-uid="${u.id}"><span><b>${esc(u.nama)}</b><br><small>${esc([u.plat,u.proyek].filter(Boolean).join(' · ')||'–')}</small></span><span class="tag">${esc(u.jenis||'')}</span></button></li>`).join('')+(L.length>30?`<li class="emp">${L.length-30} unit lain, ketik untuk menyaring</li>`:''):'<li class="emp">Tidak ada unit yang cocok. Cek ejaan atau pakai Scan QR.</li>'}
 function hideSug(){$('#kSug').hidden=true;$('#kIn').setAttribute('aria-expanded','false')}
