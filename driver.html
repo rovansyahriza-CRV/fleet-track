@@ -93,9 +93,25 @@ dialog{border:0;border-radius:20px;padding:22px;width:calc(100% - 32px);max-widt
 .yn{display:grid;grid-template-columns:1fr 1fr;gap:6px}.yn button{min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:600;cursor:pointer;font-size:14.5px}
 .yn button.y[aria-pressed=true]{background:#1E7A50;border-color:#1E7A50;color:#fff}.yn button.n[aria-pressed=true]{background:#E02C2B;border-color:#E02C2B;color:#fff}
 .p2h input{min-height:42px;font-size:15px}
+.skor{display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:14px;color:#fff;font-size:13.5px}.skor b{font-size:26px;line-height:1}
+.skor.Hijau{background:#1E7A50}.skor.Kuning{background:#B7791F}.skor.Merah{background:#E02C2B}
+.p2h li.mid{border-color:light-dark(#B7791F88,#F2C94Caa);background:light-dark(#FFF9EC,#2A2414)}
+.yn.y3{grid-template-columns:1fr 1fr 1fr}.yn.y3 button{font-size:13.5px;padding:0 4px}
+.yn button.sL[aria-pressed=true]{background:#1E7A50;border-color:#1E7A50;color:#fff}.yn button.sC[aria-pressed=true]{background:#B7791F;border-color:#B7791F;color:#fff}.yn button.sT[aria-pressed=true]{background:#E02C2B;border-color:#E02C2B;color:#fff}
+.ft{display:flex;gap:10px;align-items:center}.ft img{width:84px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.fadd{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px dashed var(--brand);border-radius:10px;color:var(--brand);font-weight:600;font-size:14px;cursor:pointer;background:var(--soft)}.fadd svg{width:20px;height:20px}
+.fdel{border:0;background:none;color:var(--red);font-weight:600;cursor:pointer;font-size:14px}
 .act{display:grid;gap:12px}.act .u{font-size:26px;font-weight:700;line-height:1.1}.act .since{color:var(--mut);font-size:14px}
 .pill{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--soft);color:var(--brand)}.pill.ok{background:light-dark(#E3F4EC,#173A2B);color:var(--ok)}.pill.warn{background:light-dark(#FFF4D6,#3A3016);color:light-dark(#8A6400,#F2C94C)}.pill.bad{background:#E02C2B;color:#fff}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sug{list-style:none;margin:0;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 10px 30px #141a3322;max-height:340px;overflow:auto}
+.sug li button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;text-align:left;border:0;background:none;padding:10px 10px;border-radius:10px;cursor:pointer;align-items:center}
+.sug li button:hover,.sug li button:focus-visible{background:var(--soft)}.sug b{font-size:15.5px}.sug small{color:var(--mut);font-size:12.5px}.sug .tag{grid-row:span 2;font-size:11.5px;font-weight:700;color:var(--brand);background:var(--soft);border-radius:8px;padding:3px 8px}
+.sug .emp{padding:10px;color:var(--mut);font-size:14px}
+.okbox{padding:12px 14px;border-radius:14px;background:light-dark(#E3F4EC,#173A2B);color:light-dark(#145238,#A7E8C6);font-size:14px}
+.linkbtn2{border:0;background:none;color:var(--brand);font-weight:700;text-decoration:underline;cursor:pointer;padding:0;font-size:14px}
+a.pdf{font-size:12.5px;font-weight:700;color:var(--brand)}
+
 </style>
 <main class="wrap page">
   <nav class="tabs" id="tabs" hidden role="tablist"><button type="button" role="tab" data-tab="op" aria-selected="true">Operasi</button><button type="button" role="tab" data-tab="bbm" aria-selected="false">Nota BBM</button></nav>
@@ -107,6 +123,9 @@ dialog{border:0;border-radius:20px;padding:22px;width:calc(100% - 32px);max-widt
       <div id="aP2h"></div>
       <div class="g2"><button class="btn" type="button" id="aBbm">Isi nota BBM</button><button class="btn pri" type="button" id="aEnd">Selesai operasi</button></div>
       <form id="coF" hidden novalidate style="display:grid;gap:12px;border-top:1px solid var(--line);padding-top:14px">
+        <div class="f" style="font-size:13px;font-weight:600;color:var(--mut)">Kondisi unit saat diserahkan</div>
+        <div class="seg" role="group" aria-label="Kondisi unit"><button type="button" id="kdN" aria-pressed="false">Normal</button><button type="button" id="kdM" aria-pressed="false">Ada masalah</button></div>
+        <label class="f" id="kdKL" hidden>Jelaskan masalahnya (dibaca driver berikutnya)<input type="text" id="kdK" maxlength="300" placeholder="misal: rem berbunyi saat diinjak"></label>
         <label class="f" id="coOL">Odometer akhir di panel (km)<input type="text" id="coO" inputmode="numeric" autocomplete="off"></label>
         <label class="f">Catatan (opsional)<textarea id="coC" maxlength="300" placeholder="misal: ban depan kiri perlu dicek"></textarea></label>
         <button class="btn pri big" type="submit" id="coGo">Tutup operasi</button>
@@ -122,15 +141,20 @@ dialog{border:0;border-radius:20px;padding:22px;width:calc(100% - 32px);max-widt
           <div class="scan" id="scanBox"><video id="vid" playsinline muted hidden></video><div class="fr" id="scanFr" hidden></div><span id="scanT">Arahkan kamera ke stiker QR di dashboard unit.</span></div>
           <button class="btn pri" type="button" id="scanGo">Buka kamera</button>
         </div>
-        <div id="pKode" hidden style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px">
-          <input type="text" id="kIn" placeholder="contoh: LV-01 atau KT 1234 AB" autocapitalize="characters" autocomplete="off" aria-label="Kode armada">
-          <button class="btn pri" type="button" id="kGo">Cari</button>
+        <div id="pKode" hidden style="display:grid;gap:8px">
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px">
+            <input type="text" id="kIn" placeholder="ketik nama unit, plat, atau proyek" autocapitalize="characters" autocomplete="off" aria-label="Kode armada" aria-controls="kSug" role="combobox" aria-expanded="false">
+            <button class="btn pri" type="button" id="kGo">Cari</button>
+          </div>
+          <ul class="sug" id="kSug" role="listbox" hidden></ul>
         </div>
         <div id="uRes"></div>
       </div>
       <div class="step" id="sP2h" hidden>
-        <h3><i>2</i>P2H (pemeriksaan sebelum operasi)</h3>
-        <p class="note" style="margin:0">Periksa satu per satu. Item bertanda <span class="pill bad" style="font-size:11px">KRITIS</span> yang tidak baik membuat unit tidak boleh dipakai.</p>
+        <h3><i>2</i><span id="p2hT">P2H (pemeriksaan sebelum operasi)</span></h3>
+        <div class="note" id="p2hCo" style="margin:-4px 0 0;font-weight:600;letter-spacing:.03em"></div>
+        <div id="p2hInfo" style="display:grid;gap:8px"></div>
+        <p class="note" style="margin:0">Periksa satu per satu. Pilih <b>Layak</b>, <b>Cukup layak</b>, atau <b>Tidak layak</b>. Item <span class="pill bad" style="font-size:11px">KRITIS</span> yang tidak layak membuat unit tidak boleh dipakai. Foto opsional.</p>
         <ul class="p2h" id="p2hL"></ul>
         <div class="note" id="p2hN" aria-live="polite"></div>
       </div>
@@ -342,19 +366,29 @@ const fmtJ=s=>{if(!s)return'–';const d=new Date(s);return`${p2(d.getHours())}:
 const p2hPill=h=>h==='OK'?'<span class="pill ok">P2H OK</span>':h==='Catatan'?'<span class="pill warn">P2H ada catatan</span>':h==='Ditolak'?'<span class="pill bad">P2H ditolak</span>':'';
 function renderOp(){const a=D.aktif;show('#opAct',!!a);show('#opStart',!a);$('#coF').hidden=true;
   if(a){stopScan();$('#aU').textContent=a.nama_unit;$('#aSince').textContent=`Mulai ${fmtD(a.mulai)}`+(a.odo_awal?` · odometer awal ${nf0.format(a.odo_awal)} km`:'');
-    $('#aP2h').innerHTML=p2hPill(a.p2h_hasil)+(a.p2h_catatan?`<div class="note" style="margin-top:6px">${esc(a.p2h_catatan)}</div>`:'');
+    $('#aP2h').innerHTML=(a.p2h_skor!=null?`<div class="skor ${esc(a.p2h_warna)}" style="margin-bottom:8px"><b>${String(a.p2h_skor).replace('.',',')}</b><span>Skor P2H · ${esc(a.p2h_warna)}${a.p2h_tipe!=='lengkap'?' (skor harian unit)':''}</span></div>`:'')+p2hPill(a.p2h_hasil)+` <span class="note">${esc(TIPE_T[a.p2h_tipe]||'')}</span>`+(a.p2h_pdf?` · <a class="pdf" href="${esc(a.p2h_pdf)}" target="_blank" rel="noopener">PDF</a>`:'')+(a.p2h_catatan?`<div class="note" style="margin-top:6px">${esc(a.p2h_catatan)}</div>`:'');
     $('#coOL').hidden=!a.odo_awal;
     const u=D.units.find(x=>x.id===a.deviceId);if(u){$('#fU').value=String(u.id);unitInfo()}}
   else{resetStart();let q='';try{q=sessionStorage.getItem('bft_qr')||''}catch(e){}if(q){try{sessionStorage.removeItem('bft_qr')}catch(e){}lookup({qr:q})}}
   const h=D.sesi_saya||[];show('#opHist',true);
-  $('#oHist').innerHTML=h.length?h.map(s=>`<li><span><b>${esc(s.nama_unit)}</b> ${p2hPill(s.p2h_hasil)}<br><span class="note">${fmtD(s.mulai)}${s.selesai&&s.status!=='ditolak'?' – '+fmtJ(s.selesai):''}${s.status==='aktif'?' · sedang berjalan':''}${s.ditutup&&s.ditutup!=='driver'?' · '+esc(s.ditutup):''}</span></span><span class="r">${s.km?'<b>'+nf0.format(s.km)+' km</b>':''}</span></li>`).join(''):'<li><span class="note">Belum ada riwayat operasi.</span></li>';
+  $('#oHist').innerHTML=h.length?h.map(s=>`<li><span><b>${esc(s.nama_unit)}</b> ${p2hPill(s.p2h_hasil)}${s.p2h_skor!=null?` <span class="pill">${String(s.p2h_skor).replace('.',',')}</span>`:''}<br><span class="note">${fmtD(s.mulai)}${s.selesai&&s.status!=='ditolak'?' – '+fmtJ(s.selesai):''}${s.status==='aktif'?' · sedang berjalan':''}${s.ditutup&&s.ditutup!=='driver'?' · '+esc(s.ditutup):''}</span></span><span class="r">${s.km?'<b>'+nf0.format(s.km)+' km</b><br>':''}${s.p2h_pdf?`<a class="pdf" href="${esc(s.p2h_pdf)}" target="_blank" rel="noopener">PDF P2H</a>`:''}</span></li>`).join(''):'<li><span class="note">Belum ada riwayat operasi.</span></li>';
   setTab(TAB)}
 /* pilih cara: QR atau kode */
 let MODE='qr';
-function setMode(m){MODE=m;$('#mQr').setAttribute('aria-pressed',String(m==='qr'));$('#mKode').setAttribute('aria-pressed',String(m==='kode'));$('#pQr').style.display=m==='qr'?'grid':'none';$('#pKode').hidden=m!=='kode';if(m!=='qr')stopScan();if(m==='kode')$('#kIn').focus()}
+function setMode(m){MODE=m;$('#mQr').setAttribute('aria-pressed',String(m==='qr'));$('#mKode').setAttribute('aria-pressed',String(m==='kode'));$('#pQr').style.display=m==='qr'?'grid':'none';$('#pKode').hidden=m!=='kode';if(m!=='qr')stopScan();if(m==='kode')$('#kIn').focus();else hideSug()}
 $('#mQr').onclick=()=>setMode('qr');$('#mKode').onclick=()=>setMode('kode');
-$('#kGo').onclick=()=>{const k=$('#kIn').value.trim();if(!k){$('#uRes').innerHTML='<div class="warnbox">Isi kode armada dulu.</div>';return}lookup({kode:k})};
-$('#kIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#kGo').click()}});
+const normK=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function sugList(){const q=normK($('#kIn').value),raw=$('#kIn').value.trim().toLowerCase();
+  return D.units.filter(u=>!q||[u.nama,u.plat].some(v=>normK(v).includes(q))||[u.proyek,u.jenis].some(v=>String(v||'').toLowerCase().includes(raw))).sort((a,b)=>String(a.nama).localeCompare(String(b.nama),'id',{numeric:true}))}
+function showSug(){const L=sugList(),el=$('#kSug');el.hidden=false;$('#kIn').setAttribute('aria-expanded','true');
+  el.innerHTML=L.length?L.slice(0,30).map(u=>`<li role="option"><button type="button" data-uid="${u.id}"><span><b>${esc(u.nama)}</b><br><small>${esc([u.plat,u.proyek].filter(Boolean).join(' · ')||'–')}</small></span><span class="tag">${esc(u.jenis||'')}</span></button></li>`).join('')+(L.length>30?`<li class="emp">${L.length-30} unit lain, ketik untuk menyaring</li>`:''):'<li class="emp">Tidak ada unit yang cocok. Cek ejaan atau pakai Scan QR.</li>'}
+function hideSug(){$('#kSug').hidden=true;$('#kIn').setAttribute('aria-expanded','false')}
+$('#kIn').addEventListener('input',showSug);$('#kIn').addEventListener('focus',showSug);
+$('#kSug').addEventListener('click',e=>{const b=e.target.closest('[data-uid]');if(!b)return;const u=D.units.find(x=>x.id===Number(b.dataset.uid));$('#kIn').value=u?u.nama:'';hideSug();lookup({id:Number(b.dataset.uid)})});
+document.addEventListener('click',e=>{if(!e.target.closest('#pKode'))hideSug()});
+$('#kGo').onclick=()=>{const L=sugList();if(!$('#kIn').value.trim()){showSug();return}if(L.length===1){hideSug();$('#kIn').value=L[0].nama;lookup({id:L[0].id});return}hideSug();lookup({kode:$('#kIn').value.trim()})};
+$('#kIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#kGo').click()}else if(e.key==='Escape')hideSug();else if(e.key==='ArrowDown'){const f=$('#kSug button');if(f){e.preventDefault();f.focus()}}});
+$('#kSug').addEventListener('keydown',e=>{const bs=[...$('#kSug').querySelectorAll('button')],i=bs.indexOf(document.activeElement);if(e.key==='ArrowDown'&&i<bs.length-1){e.preventDefault();bs[i+1].focus()}else if(e.key==='ArrowUp'){e.preventDefault();(i>0?bs[i-1]:$('#kIn')).focus()}else if(e.key==='Escape'){hideSug();$('#kIn').focus()}});
 /* kamera + pembaca QR: BarcodeDetector bawaan browser, atau jsqr.min.js kalau tidak ada */
 let STREAM=null,SCAN=0;
 function stopScan(){SCAN++;if(STREAM){STREAM.getTracks().forEach(t=>t.stop());STREAM=null}const v=$('#vid');if(v){v.hidden=true;$('#scanFr').hidden=true;$('#scanGo').textContent='Buka kamera'}}
@@ -375,8 +409,8 @@ $('#scanGo').onclick=async()=>{if(STREAM){stopScan();$('#scanT').textContent='Ka
       setTimeout(tick,220)};tick()}
   catch(e){stopScan();$('#scanT').textContent=e&&e.name==='NotAllowedError'?'Izin kamera ditolak. Izinkan kamera di pengaturan browser, atau pilih Ketik kode.':'Kamera gagal dibuka: '+(e.message||e)}};
 /* hasil unit + daftar P2H */
-let UNIT=null,ANS={},LASTQ={};
-function resetStart(){UNIT=null;ANS={};$('#uRes').innerHTML='';['#sP2h','#sOdo'].forEach(x=>$(x).hidden=true);$('#ciGo').hidden=true;$('#ciMsg').textContent='';$('#kIn').value='';$('#oO').value='';$('#oH').value='';$('#scanT').textContent='Arahkan kamera ke stiker QR di dashboard unit.';setMode(MODE)}
+let UNIT=null,ANS={},LASTQ={},TIPE='lengkap';
+function resetStart(){UNIT=null;ANS={};TIPE='lengkap';$('#p2hInfo').innerHTML='';$('#uRes').innerHTML='';['#sP2h','#sOdo'].forEach(x=>$(x).hidden=true);$('#ciGo').hidden=true;$('#ciMsg').textContent='';$('#kIn').value='';$('#oO').value='';$('#oH').value='';$('#scanT').textContent='Arahkan kamera ke stiker QR di dashboard unit.';setMode(MODE)}
 async function lookup(q){$('#uRes').innerHTML='<div class="infobox">Mencari unit…</div>';
   try{const u=await api('findUnit',q);UNIT=u;ANS={};LASTQ=q;
     const w=u.p2h_blok?`<div class="warnbox" style="margin-top:8px">Unit ditandai TIDAK LAYAK: ${esc(u.p2h_blok)}. Hubungi Admin sebelum dipakai.</div>`:'';
@@ -384,18 +418,49 @@ async function lookup(q){$('#uRes').innerHTML='<div class="infobox">Mencari unit
     $('#uRes').innerHTML=`<div class="uchip"><span><b>${esc(u.nama)}</b><br><small>${esc([u.plat,u.jenis,u.proyek].filter(Boolean).join(' · '))}</small></span><button class="btn" type="button" id="uChg" style="min-height:38px;padding:0 12px">Ganti</button></div>${w}${busy}`;
     $('#uChg').onclick=()=>resetStart();stopScan();$('#pQr').style.display='none';$('#pKode').hidden=true;
     if(u.p2h_blok){['#sP2h','#sOdo'].forEach(x=>$(x).hidden=true);$('#ciGo').hidden=true;return}
-    const items=(D.p2h||[]).filter(i=>i.j==='semua'||i.j===u.jenis);
-    $('#p2hL').innerHTML=items.map(i=>`<li data-id="${esc(i.id)}"><div class="q">${esc(i.t)}${i.k?'<span class="k">KRITIS</span>':''}</div><div class="yn"><button type="button" class="y" aria-pressed="false">Baik</button><button type="button" class="n" aria-pressed="false">Tidak baik</button></div><input type="text" class="ket" maxlength="120" placeholder="Jelaskan kondisinya" hidden aria-label="Keterangan"></li>`).join('');
-    p2hCount();$('#sP2h').hidden=false;$('#sOdo').hidden=false;$('#ciGo').hidden=false;
+    TIPE=u.level||'lengkap';renderP2h();$('#sP2h').hidden=false;$('#sOdo').hidden=false;$('#ciGo').hidden=false;
     const crane=u.jenis==='Crane';$('#oOL').firstChild.textContent=crane?'Odometer awal (opsional)':'Odometer awal (km)';$('#oHL').firstChild.textContent=crane?'Jam mesin / HM':'Jam mesin / HM (opsional)';
     if(u.odo_km>0)$('#oO').value=nf0.format(u.odo_km);if(crane&&u.hm!=null)$('#oH').value=String(Math.round(u.hm*10)/10).replace('.',',');
     ciLoc();$('#sP2h').scrollIntoView({behavior:'smooth',block:'start'})}
   catch(e){UNIT=null;$('#uRes').innerHTML=`<div class="warnbox">${esc(e.message)}</div>`}}
-$('#p2hL').addEventListener('click',e=>{const b=e.target.closest('.yn button');if(!b)return;const li=b.closest('li'),ok=b.classList.contains('y');
-  li.querySelectorAll('.yn button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));li.classList.toggle('no',!ok);const k=li.querySelector('.ket');k.hidden=ok;if(!ok)k.focus();
-  ANS[li.dataset.id]={ok,ket:ok?'':k.value};p2hCount()});
+const TIPE_T={lengkap:'P2H lengkap',kritis:'P2H item kritis',fit:'Pernyataan fit'};
+function renderP2h(){const u=UNIT;if(!u)return;const items=(D.p2h||[]).filter(i=>(i.j==='semua'||i.j===u.jenis)&&(TIPE==='lengkap'||(TIPE==='kritis'?i.k:i.id==='fit')));
+  const keep={};items.forEach(i=>{if(ANS[i.id])keep[i.id]=ANS[i.id]});ANS=keep;
+  $('#p2hT').textContent=TIPE_T[TIPE]+(TIPE==='lengkap'?' (pemeriksaan sebelum operasi)':'');$('#p2hCo').textContent=(D.perusahaan||'').toUpperCase();
+  const f=u.p2h_hari_ini,sr=u.serah,info=[];
+  if(sr)info.push(`<div class="${sr.kondisi_akhir==='Ada masalah'?'warnbox':'infobox'}">Serah terima dari <b>${esc(sr.driver)}</b> (${fmtJ(sr.selesai)}): <b>${esc(sr.kondisi_akhir)}</b>${sr.kondisi_ket?' · '+esc(sr.kondisi_ket):''}</div>`);
+  if(f)info.push(`<div class="okbox">P2H lengkap hari ini oleh <b>${esc(f.driver)}</b> jam ${fmtJ(f.mulai)} · ${esc(f.p2h_hasil)}${f.p2h_catatan?'<br><span style="font-size:13px">Catatan: '+esc(f.p2h_catatan)+'</span>':''}${f.p2h_pdf?` · <a class="pdf" href="${esc(f.p2h_pdf)}" target="_blank" rel="noopener">PDF</a>`:''}</div>`);
+  if(u.level!=='lengkap')info.push(`<div class="infobox">${TIPE===u.level?`Yang perlu diisi: <b>${esc(TIPE_T[TIPE])}</b> (${esc(u.alasan)}).`:`Anda memilih <b>P2H lengkap</b>.`} ${TIPE!=='lengkap'?'<button type="button" class="linkbtn2" id="p2hFull">Isi P2H lengkap</button>':`<button type="button" class="linkbtn2" id="p2hBack">Kembali ke ${esc(TIPE_T[u.level])}</button>`}</div>`);
+  else if(u.alasan)info.push(`<div class="note">${esc(u.alasan)}.</div>`);
+  $('#p2hInfo').innerHTML=info.join('');
+  const fb=$('#p2hFull');if(fb)fb.onclick=()=>{TIPE='lengkap';renderP2h()};const bb=$('#p2hBack');if(bb)bb.onclick=()=>{TIPE=u.level;renderP2h()};
+  $('#p2hL').innerHTML=items.map(i=>{const a=ANS[i.id]||{},s=a.s||'',fit=i.id==='fit';
+    const opts=fit?[['L','Ya, saya fit'],['T','Tidak fit']]:[['L','Layak'],['C','Cukup layak'],['T','Tidak layak']];
+    return`<li data-id="${esc(i.id)}" class="${s==='T'?'no':s==='C'?'mid':''}"><div class="q">${esc(i.t)}${i.k?'<span class="k">KRITIS</span>':''}</div>
+    <div class="yn${fit?'':' y3'}">${opts.map(([v,l])=>`<button type="button" data-s="${v}" class="s${v}" aria-pressed="${s===v}">${l}</button>`).join('')}</div>
+    ${fit?'':`<input type="text" class="ket" maxlength="160" placeholder="${s&&s!=='L'?'Keterangan (wajib): jelaskan kondisinya':'Keterangan (opsional)'}" aria-label="Keterangan" value="${esc(a.ket||'')}"${s?'':' hidden'}>
+    <div class="ft"${s?'':' hidden'}>${a.foto?`<img src="${a.foto}" alt="Foto ${esc(i.t)}"><button type="button" class="fdel">Hapus foto</button>`:`<label class="fadd"><input type="file" accept="image/*" capture="environment" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Foto (opsional)</label>`}</div>`}</li>`}).join('');
+  p2hCount()}
+$('#p2hL').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const id=li.dataset.id;
+  const b=e.target.closest('.yn button');
+  if(b){const s=b.dataset.s,prev=ANS[id]||{};ANS[id]={s,ket:prev.ket||'',foto:prev.foto||''};
+    li.querySelectorAll('.yn button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));li.className=s==='T'?'no':s==='C'?'mid':'';
+    const k=li.querySelector('.ket'),f=li.querySelector('.ft');if(k){k.hidden=false;k.placeholder=s!=='L'?'Keterangan (wajib): jelaskan kondisinya':'Keterangan (opsional)';if(s!=='L'&&!k.value)k.focus()}if(f)f.hidden=false;p2hCount();return}
+  if(e.target.closest('.fdel')&&ANS[id]){ANS[id].foto='';renderP2h()}});
 $('#p2hL').addEventListener('input',e=>{if(!e.target.classList.contains('ket'))return;const id=e.target.closest('li').dataset.id;if(ANS[id])ANS[id].ket=e.target.value});
-function p2hCount(){const n=$('#p2hL').children.length,a=Object.keys(ANS).length,bad=Object.values(ANS).filter(x=>!x.ok).length;$('#p2hN').textContent=`${a} dari ${n} item diperiksa`+(bad?` · ${bad} tidak baik`:'')}
+$('#p2hL').addEventListener('change',async e=>{if(e.target.type!=='file')return;const li=e.target.closest('li'),id=li.dataset.id,f=e.target.files&&e.target.files[0];if(!f||!ANS[id])return;
+  const lab=li.querySelector('.fadd');if(lab)lab.lastChild.textContent='Memproses foto…';
+  try{ANS[id].foto=await shrink(f,1024,.65)}catch(x){ANS[id].foto=''}renderP2h()});
+const NIL={L:1,C:.5,T:0};
+function skorNow(){const u=UNIT;if(!u)return null;const its=(D.p2h||[]).filter(i=>(i.j==='semua'||i.j===u.jenis)&&(TIPE==='lengkap'||(TIPE==='kritis'?i.k:i.id==='fit'))&&i.id!=='fit');
+  let tot=0,got=0;its.forEach(i=>{const a=ANS[i.id];if(!a)return;tot+=i.w||1;got+=(i.w||1)*NIL[a.s]});return tot?Math.round(got/tot*1000)/10:null}
+function warnaOf(sk,kT,kC){const S=D.p2h_skor||{hijau:90,kuning:70,maksKritisCukup:1};return kT||sk<S.kuning?'Merah':sk<S.hijau||kC>S.maksKritisCukup?'Kuning':'Hijau'}
+function p2hCount(){const n=$('#p2hL').children.length,v=Object.values(ANS),a=v.length,t=v.filter(x=>x.s==='T').length,c=v.filter(x=>x.s==='C').length,f=v.filter(x=>x.foto).length;
+  let txt=`${a} dari ${n} item diperiksa`+(c?` · ${c} cukup layak`:'')+(t?` · ${t} tidak layak`:'')+(f?` · ${f} foto`:'');
+  const sk=skorNow();
+  if(sk!=null&&TIPE==='lengkap'){const its=(D.p2h||[]).filter(i=>i.k&&i.id!=='fit');const kT=its.some(i=>ANS[i.id]&&ANS[i.id].s==='T'),kC=its.filter(i=>ANS[i.id]&&ANS[i.id].s==='C').length;const w=warnaOf(sk,kT,kC);
+    $('#p2hN').innerHTML=`${esc(txt)}<div class="skor ${w}" style="margin-top:8px"><b>${String(sk).replace('.',',')}</b><span>Skor sementara · ${w}${kT?' · item kritis tidak layak':''}</span></div>`}
+  else $('#p2hN').textContent=txt+(TIPE!=='lengkap'?' · skor harian mengikuti P2H lengkap hari ini':'')}
 $('#oO').addEventListener('input',e=>{const v=intID(e.target.value);e.target.value=v?nf0.format(v):''});
 $('#coO').addEventListener('input',e=>{const v=intID(e.target.value);e.target.value=v?nf0.format(v):''});
 /* lokasi untuk check-in: wajib, dibandingkan dengan posisi GPS unit di server */
@@ -408,28 +473,33 @@ $('#ciLocGo').onclick=ciLoc;
 $('#opStart').addEventListener('submit',async e=>{e.preventDefault();const m=$('#ciMsg');const bad=t=>{m.innerHTML=`<div class="warnbox">${t}</div>`};
   if(!UNIT)return bad('Pilih unit dulu dengan scan QR atau ketik kode.');
   const n=$('#p2hL').children.length;if(Object.keys(ANS).length<n)return bad(`P2H belum lengkap: ${n-Object.keys(ANS).length} item belum diperiksa.`);
-  const noKet=[...$('#p2hL').children].filter(li=>ANS[li.dataset.id]&&!ANS[li.dataset.id].ok&&!String(ANS[li.dataset.id].ket||'').trim());
-  if(noKet.length){noKet[0].querySelector('.ket').focus();return bad('Tulis keterangan untuk setiap item yang tidak baik.')}
+  const noKet=[...$('#p2hL').children].filter(li=>li.dataset.id!=='fit'&&ANS[li.dataset.id]&&ANS[li.dataset.id].s!=='L'&&!String(ANS[li.dataset.id].ket||'').trim());
+  if(noKet.length){noKet[0].querySelector('.ket').focus();return bad('Tulis keterangan untuk setiap item yang cukup layak atau tidak layak.')}
   const O=intID($('#oO').value);if(UNIT.jenis!=='Crane'&&!(O>0))return bad('Isi odometer awal sesuai panel.');
   $('#ciGo').disabled=true;m.innerHTML='<div class="infobox">Mengambil lokasi HP…</div>';
   await new Promise(res=>{if(!navigator.geolocation)return res();navigator.geolocation.getCurrentPosition(p=>{CLOC={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy};res()},()=>res(),{enableHighAccuracy:true,timeout:15000,maximumAge:0})});
   $('#ciGo').disabled=false;
   if(!CLOC)return bad('Lokasi HP belum didapat. Izinkan lokasi lalu ketuk Ambil ulang lokasi.');
   $('#ciGo').disabled=true;m.innerHTML='<div class="infobox">Memeriksa lokasi dan P2H…</div>';
-  try{const r=await api('checkIn',Object.assign({},LASTQ,{lat:CLOC.lat,lon:CLOC.lon,acc:CLOC.acc,odo_awal:O||'',hm_awal:$('#oH').value?numID($('#oH').value):'',p2h:JSON.stringify(ANS)}),true);
-    if(r.ditolak){m.innerHTML=`<div class="warnbox"><b>Unit ${esc(r.unit)} tidak boleh dipakai.</b><br>Item kritis tidak baik: ${r.gagal.map(esc).join('; ')}.<br>Unit sudah ditandai TIDAK LAYAK dan tercatat untuk Admin. Laporkan ke atasan atau mekanik.</div>`;
-      D.sesi_saya=[{nama_unit:r.unit,p2h_hasil:'Ditolak',mulai:new Date().toISOString(),status:'ditolak'}].concat(D.sesi_saya||[]);['#sP2h','#sOdo'].forEach(x=>$(x).hidden=true);$('#ciGo').hidden=true;return}
+  try{const r=await api('checkIn',Object.assign({},LASTQ,{tipe:TIPE,lat:CLOC.lat,lon:CLOC.lon,acc:CLOC.acc,odo_awal:O||'',hm_awal:$('#oH').value?numID($('#oH').value):'',p2h:JSON.stringify(ANS)}),true);
+    if(r.ditolak){const pdf=r.p2h_pdf?` <a class="pdf" href="${esc(r.p2h_pdf)}" target="_blank" rel="noopener">PDF P2H</a>`:'';
+      m.innerHTML=r.skor_rendah?`<div class="warnbox"><b>Unit ${esc(r.unit)} tidak boleh dipakai: skor P2H ${String(r.skor).replace('.',',')} di bawah batas.</b><br>Terlalu banyak item yang cukup layak atau tidak layak. Unit ditandai TIDAK LAYAK dan tercatat untuk Admin. Laporkan ke atasan atau mekanik.${pdf}</div>`:r.tidak_fit?`<div class="warnbox"><b>Check-in dibatalkan: Anda menyatakan tidak fit.</b><br>Jangan mengoperasikan unit. Laporkan ke atasan supaya ada pengganti. Unit tidak diblok.${pdf}</div>`:`<div class="warnbox"><b>Unit ${esc(r.unit)} tidak boleh dipakai.</b><br>Item kritis tidak layak: ${r.gagal.map(esc).join('; ')}.<br>Unit sudah ditandai TIDAK LAYAK dan tercatat untuk Admin. Laporkan ke atasan atau mekanik.${pdf}</div>`;
+      D.sesi_saya=[{nama_unit:r.unit,p2h_hasil:'Ditolak',mulai:new Date().toISOString(),status:'ditolak',p2h_pdf:r.p2h_pdf||'',p2h_tipe:TIPE,ditutup:r.tidak_fit?'driver menyatakan tidak fit':'P2H kritis tidak baik'}].concat(D.sesi_saya||[]);['#sP2h','#sOdo'].forEach(x=>$(x).hidden=true);$('#ciGo').hidden=true;return}
     D.aktif=r.sesi;D.sesi_saya=[r.sesi].concat(D.sesi_saya||[]);m.textContent='';renderOp();window.scrollTo({top:0,behavior:'smooth'})}
   catch(x){bad(esc(x.message))}finally{$('#ciGo').disabled=false}});
 /* check-out */
-$('#aEnd').onclick=()=>{$('#coF').hidden=false;$('#coMsg').textContent='';const u=D.units.find(x=>D.aktif&&x.id===D.aktif.deviceId);$('#coO').value=u&&u.odo_km>0?nf0.format(u.odo_km):'';$('#coO').focus()};
+let KOND='';function setKond(k){KOND=k;$('#kdN').setAttribute('aria-pressed',String(k==='Normal'));$('#kdM').setAttribute('aria-pressed',String(k==='Ada masalah'));$('#kdKL').hidden=k!=='Ada masalah';if(k==='Ada masalah')$('#kdK').focus()}
+$('#kdN').onclick=()=>setKond('Normal');$('#kdM').onclick=()=>setKond('Ada masalah');
+$('#aEnd').onclick=()=>{$('#coF').hidden=false;$('#coMsg').textContent='';setKond('');$('#kdK').value='';const u=D.units.find(x=>D.aktif&&x.id===D.aktif.deviceId);$('#coO').value=u&&u.odo_km>0?nf0.format(u.odo_km):'';$('#coO').focus()};
 $('#aBbm').onclick=()=>setTab('bbm');
 $('#coF').addEventListener('submit',async e=>{e.preventDefault();const m=$('#coMsg'),a=D.aktif;if(!a)return;const O=intID($('#coO').value);
+  if(!KOND)return m.innerHTML='<span class="err">Pilih kondisi unit: Normal atau Ada masalah.</span>';
+  if(KOND==='Ada masalah'&&!$('#kdK').value.trim()){$('#kdK').focus();return m.innerHTML='<span class="err">Jelaskan masalahnya untuk driver berikutnya.</span>'}
   if(a.odo_awal&&!(O>0))return m.innerHTML='<span class="err">Isi odometer akhir sesuai panel.</span>';
   if(a.odo_awal&&O<a.odo_awal)return m.innerHTML=`<span class="err">Odometer akhir tidak boleh lebih kecil dari awal (${nf0.format(a.odo_awal)} km).</span>`;
   $('#coGo').disabled=true;m.textContent='Menyimpan…';
-  try{const r=await api('checkOut',{id:a.id,odo_akhir:O||'',catatan:$('#coC').value.trim()},true);
-    const h=(D.sesi_saya||[]).find(s=>s.id===a.id);if(h){h.status='selesai';h.selesai=new Date().toISOString();h.km=r.km||0;h.ditutup='driver'}
+  try{const r=await api('checkOut',{id:a.id,odo_akhir:O||'',catatan:$('#coC').value.trim(),kondisi:KOND,kondisi_ket:$('#kdK').value.trim()},true);
+    const h=(D.sesi_saya||[]).find(s=>s.id===a.id);if(h){h.status='selesai';h.selesai=new Date().toISOString();h.km=r.km||0;h.ditutup='driver';h.kondisi_akhir=KOND}
     D.aktif=null;$('#coC').value='';renderOp();$('#ciMsg').innerHTML=`<div class="infobox">Operasi ${esc(a.nama_unit)} ditutup${r.km!=null?` · ${nf0.format(r.km)} km`:''}. Terima kasih.</div>`}
   catch(x){m.innerHTML=`<span class="err">${esc(x.message)}</span>`;if(/Tidak ada operasi aktif/.test(x.message)){D.aktif=null;renderOp()}}finally{$('#coGo').disabled=false}});
 

@@ -193,6 +193,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     <div class="scroll"><table class="stack"><thead><tr><th>Unit</th><th>Jenis</th><th class="n">Odometer</th><th class="n">Jam mesin</th><th class="n">Servis terakhir</th><th class="n">Sisa</th><th>Status</th><th></th></tr></thead><tbody id="svc"></tbody></table></div>
   </div>
 
+  <div class="card">
+    <div class="chead"><h2>Kualitas P2H driver</h2><span class="note">30 hari terakhir · P2H lengkap</span></div>
+    <p class="note" style="margin:0 0 10px">"Perlu dicek" = driver mengisi skor 100 padahal dalam 7 hari yang sama driver lain menemukan masalah di unit yang sama. Ini bahan pembinaan, bukan bukti pelanggaran.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Driver</th><th class="n">P2H lengkap</th><th class="n">Rata-rata skor</th><th class="n">Skor 100</th><th>Indikasi asal centang</th></tr></thead><tbody id="dq"></tbody></table></div>
+  </div>
+
   <div class="two">
     <div class="card">
       <div class="chead"><h2>Bahan bakar</h2></div>
@@ -402,9 +408,9 @@ function render(){
   $('#kOn').textContent=`${on} / ${S.devs.length}`;$('#kRun').textContent=run;$('#kDist').textContent=nf1.format(dist)+' km';$('#kEng').textContent=nf1.format(eng)+' j';$('#kOv').textContent=ov;
   $('#kSvc').textContent=`${sv.filter(s=>s.st==='Segera').length} / ${sv.filter(s=>s.st==='Lewat').length}`;$('#kpiOv').classList.toggle('alert',ov>0);$('#kpiSvc').classList.toggle('alert',sv.some(s=>s.st==='Lewat'));$('#uCount').textContent=S.devs.length+' unit';
   $('#lead').textContent=S.devs.length?`${PROJ?(PROJ==='__none'?'Tanpa proyek':PROJ)+' · ':''}${on} dari ${S.devs.length} unit online · ${run} sedang jalan · ${ov} overspeed${S.devs.filter(noCI).length?' · '+S.devs.filter(noCI).length+' tanpa check-in':''}${S.devs.filter(d=>d.unit.p2h_blok).length?' · '+S.devs.filter(d=>d.unit.p2h_blok).length+' tidak layak (P2H)':''}`:'Belum ada unit di server Traccar.';
-  const uBtn=d=>{const sp=d.pos?d.pos.speed:0,sm=S.sum[d.id];return`<button class="u" data-id="${d.id}" aria-pressed="${S.sel===d.id}"><i class="sym ${esc(d.unit.jenis)}${d.status!=='online'?' off':''}${isOv(d)?' ov':''}"></i><span><b>${esc(d.unit.nama)}</b><small>${esc(d.unit.plat||d.unit.jenis)} · ${esc(status(d))}${drvTag(d)}</small></span><span class="v"><b>${nf0.format(sp)}</b> km/jam<small>${sm?nf1.format(sm.distance_km)+' km hari ini':ago(d.lastUpdate)}</small></span></button>`};
+  const uBtn=d=>{const sp=d.pos?d.pos.speed:0,sm=S.sum[d.id];return`<button class="u" data-id="${d.id}" aria-pressed="${S.sel===d.id}"><i class="sym ${esc(d.unit.jenis)}${d.status!=='online'?' off':''}${isOv(d)?' ov':''}"></i><span><b>${esc(d.unit.nama)}</b><small>${esc(d.unit.plat||d.unit.jenis)} · ${esc(status(d))}${drvTag(d)}${(()=>{const s=skorUnit(d).last;return s?' · P2H '+skorTxt(s.p2h_skor):''})()}</small></span><span class="v"><b>${nf0.format(sp)}</b> km/jam<small>${sm?nf1.format(sm.distance_km)+' km hari ini':ago(d.lastUpdate)}</small></span></button>`};
   setH($('#ulist'),ulistHTML(uBtn));
-  detail();svcTable();bbmTable();fuelHist();opts();
+  detail();svcTable();bbmTable();fuelHist();opts();driverQ();
 }
 function detail(){
   const d=S.devs.find(x=>x.id===S.sel);if(!d){setH($('#det'),'<p class="mut">Pilih unit untuk melihat detail.</p>');return}
@@ -414,6 +420,7 @@ function detail(){
   <div class="big">${nf0.format(p.speed||0)} <small>km/jam</small></div>
   <dl class="st">
    <dt>Driver / operator</dt><dd>${drvDD(d)}</dd>
+   <dt>Skor P2H</dt><dd>${skorDD(d)}</dd>
    <dt>Mesin (ACC)</dt><dd>${p.ignition==null?'–':p.ignition?'Hidup':'Mati'}</dd>
    <dt>Jarak hari ini</dt><dd>${sm?nf1.format(sm.distance_km)+' km':'–'}</dd>
    <dt>Kec. maks hari ini</dt><dd>${sm?nf0.format(sm.maxSpeed)+' km/jam':'–'}</dd>
@@ -446,7 +453,7 @@ document.addEventListener('click',e=>{const ed=e.target.closest('[data-edit]');i
 async function refresh(){
   if(!AUTH||!$('#login').hidden)return;
   try{
-    const r=await api('live');S.all=r.devices;S.sesi=r.sesi||[];applyProj();S.fuel=r.fuel||[];S.ho=r.handovers||[];
+    const r=await api('live');S.all=r.devices;S.sesi=r.sesi||[];S.co=r.perusahaan||'';applyProj();S.fuel=r.fuel||[];S.ho=r.handovers||[];
     if(S.sel==null&&S.devs.length)S.sel=S.devs[0].id;
     if(Date.now()-S.lastSum>180000){const t0=new Date();t0.setHours(0,0,0,0);const sm=await api('summary',{from:t0.toISOString(),to:new Date().toISOString()});S.sum={};sm.forEach(s=>S.sum[s.deviceId]=s);S.lastSum=Date.now()}
     showErr('');$('#upd').textContent='Live · update '+fmtT(new Date());render();drawMarkers();
@@ -592,6 +599,21 @@ function ulistHTML(uBtn){const ps=[...new Set(S.devs.map(projOf))];
   return ps.map(p=>{const g=S.devs.filter(d=>projOf(d)===p),on=g.filter(d=>d.status==='online').length;
     return`<div class="ugh"><b>${esc(p||'Tanpa proyek')}</b><span>${on}/${g.length} online</span></div>`+g.map(uBtn).join('')}).join('')}
 $('#pF').addEventListener('change',e=>{PROJ=e.target.value;try{localStorage.setItem('bft_proj',PROJ)}catch(x){}applyProj();fitted=false;['#ulist','#det','#svc'].forEach(x=>{const el=$(x);if(el)el._h=null});render();drawMarkers()});
+/* skor P2H per unit dan kualitas P2H per driver */
+const skorTxt=v=>String(v).replace('.',',');
+function skorUnit(d){const h=S.sesi.filter(x=>x.deviceId===d.id&&x.p2h_skor!=null&&x.ditutup!=='driver menyatakan tidak fit');
+  const last=h[h.length-1];const lim=Date.now()-30*864e5;const by={};
+  h.filter(x=>new Date(x.mulai)>=lim).forEach(x=>{const k=localYMD(new Date(x.mulai));by[k]=x.p2h_skor});const v=Object.values(by);
+  return{last,avg:v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null,days:v.length}}
+const skorChip=(v,w)=>v==null?'':`<span class="chip ${w==='Merah'?'bad':w==='Kuning'?'warn':'ok'}">${skorTxt(v)}</span>`;
+function skorDD(d){const s=skorUnit(d);if(!s.last)return'–';return`${skorChip(s.last.p2h_skor,s.last.p2h_warna)} <span class="note">${fmtDT(s.last.mulai)}${s.avg!=null?` · rata-rata 30 hari ${skorTxt(s.avg)} (${s.days} hari)`:''}</span>`}
+function driverQ(){const lim=Date.now()-30*864e5,ses=S.sesi.filter(x=>new Date(x.mulai)>=lim&&x.p2h_skor!=null&&x.ditutup!=='driver menyatakan tidak fit'),ids=new Set(S.devs.map(d=>d.id));
+  const full=ses.filter(x=>x.p2h_tipe==='lengkap'&&ids.has(x.deviceId)),by={};
+  full.forEach(x=>{const o=by[x.driver]||(by[x.driver]={n:0,sum:0,p100:0,curiga:0});o.n++;o.sum+=x.p2h_skor;
+    if(x.p2h_skor>=100){o.p100++;const t=new Date(x.mulai).getTime();
+      if(ses.some(y=>y.deviceId===x.deviceId&&y.driver!==x.driver&&(y.p2h_skor<100||y.kondisi_akhir==='Ada masalah')&&Math.abs(new Date(y.mulai).getTime()-t)<=7*864e5))o.curiga++}});
+  const rows=Object.entries(by).sort((a,b)=>b[1].curiga-a[1].curiga||a[1].sum/a[1].n-b[1].sum/b[1].n);
+  setH($('#dq'),rows.length?rows.map(([n,o])=>`<tr><td><b>${esc(n)}</b></td><td class="n">${o.n}</td><td class="n">${skorTxt(Math.round(o.sum/o.n*10)/10)}</td><td class="n">${Math.round(o.p100/o.n*100)}%</td><td>${o.curiga?`<span class="chip warn">${o.curiga}× perlu dicek</span>`:'<span class="note">–</span>'}</td></tr>`).join(''):'<tr><td colspan="5" class="mut">Belum ada P2H lengkap 30 hari terakhir</td></tr>')}
 /* check-in driver, P2H dan QR unit */
 const actOf=d=>S.sesi.filter(x=>x.status==='aktif'&&x.deviceId===d.id).pop();
 const noCI=d=>d.status==='online'&&!actOf(d)&&(isRun(d)||(d.pos&&d.pos.ignition));
@@ -600,7 +622,7 @@ function drvDD(d){const a=actOf(d);if(a)return`<b>${esc(a.driver)}</b> <span cla
 const p2hChip=h=>h==='OK'?'<span class="chip ok">P2H OK</span>':h==='Catatan'?'<span class="chip warn">P2H catatan</span>':h==='Ditolak'?'<span class="chip bad">P2H ditolak</span>':'';
 function blokBanner(d){if(!d.unit.p2h_blok)return'';return`<div class="blok"><b>TIDAK LAYAK (P2H)</b><span>${esc(d.unit.p2h_blok)}</span>${isAdm()?`<button class="btn" data-clr="${d.id}" type="button">Buka blok</button>`:'<span class="note">Hanya Admin yang bisa membuka blok.</span>'}</div>`}
 function opSection(d){const h=S.sesi.filter(x=>x.deviceId===d.id).slice(-6).reverse();
-  return`<div class="hos"><div class="chead"><h3>Riwayat operasi</h3></div><div class="hol">${h.length?h.map(x=>`<div class="hoi" style="cursor:default"><span><b>${fmtDT(x.mulai)}</b> · ${esc(x.driver)} ${p2hChip(x.p2h_hasil)}</span><span class="pdf" style="border:0;background:none;color:var(--ink)">${x.status==='aktif'?'berjalan':x.km?nf0.format(x.km)+' km':'–'}</span><small>${x.status==='ditolak'?'Ditolak: '+esc(x.p2h_catatan):x.p2h_catatan?'Catatan P2H: '+esc(x.p2h_catatan):x.cara?'Check-in via '+esc(x.cara)+(x.jarak_m!=null?' · '+nf0.format(x.jarak_m)+' m dari unit':''):''}${x.ditutup&&x.ditutup!=='driver'&&x.status!=='ditolak'?' · ditutup '+esc(x.ditutup):''}</small></div>`).join(''):'<p class="note" style="margin:0">Belum ada check-in driver untuk unit ini.</p>'}</div></div>`}
+  return`<div class="hos"><div class="chead"><h3>Riwayat operasi</h3></div><div class="hol">${h.length?h.map(x=>`<div class="hoi" style="cursor:default"><span><b>${fmtDT(x.mulai)}</b> · ${esc(x.driver)} ${p2hChip(x.p2h_hasil)} ${skorChip(x.p2h_skor,x.p2h_warna)}</span><span class="pdf" style="border:0;background:none;color:var(--ink)">${x.status==='aktif'?'berjalan':x.km?nf0.format(x.km)+' km':'–'}</span><small>${({lengkap:'P2H lengkap',kritis:'P2H kritis',fit:'Pernyataan fit'})[x.p2h_tipe]||''}${x.p2h_pdf?` · <a href="${esc(x.p2h_pdf)}" target="_blank" rel="noopener" style="color:var(--brand);font-weight:700">PDF</a>`:''}${x.status==='ditolak'?' · '+(x.ditutup==='driver menyatakan tidak fit'?'Driver tidak fit':'Ditolak: '+esc(x.p2h_catatan)):x.p2h_catatan?' · Catatan: '+esc(x.p2h_catatan):''}${x.cara&&x.status!=='ditolak'?' · via '+esc(({QR:'QR',kode:'kode',daftar:'daftar unit'})[x.cara]||x.cara)+(x.jarak_m!=null?', '+nf0.format(x.jarak_m)+' m dari unit':''):''}${x.kondisi_akhir?' · diserahkan: '+(x.kondisi_akhir==='Ada masalah'?'<b style="color:var(--red)">Ada masalah</b>'+(x.kondisi_ket?' ('+esc(x.kondisi_ket)+')':''):'Normal'):''}${x.ditutup&&x.ditutup!=='driver'&&x.status!=='ditolak'?' · ditutup '+esc(x.ditutup):''}</small></div>`).join(''):'<p class="note" style="margin:0">Belum ada check-in driver untuk unit ini.</p>'}</div></div>`}
 document.addEventListener('click',async e=>{const c=e.target.closest('[data-clr]');if(c&&c.closest('#det')){const id=Number(c.dataset.clr);const why=prompt('Catatan perbaikan sebelum blok dibuka (misal: rem sudah diperbaiki mekanik):','');if(why===null)return;
     c.disabled=true;try{await api('p2hClear',{deviceId:id,catatan:why},true);const d=S.all.find(x=>x.id===id);if(d)d.unit.p2h_blok='';$('#det')._h=null;render()}catch(x){alert('Gagal: '+x.message);c.disabled=false}}
   const q=e.target.closest('[data-qr]');if(q)printQR([Number(q.dataset.qr)])});
