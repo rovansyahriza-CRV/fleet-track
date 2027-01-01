@@ -150,11 +150,17 @@ textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--li
 .sig .linkbtn{margin-top:4px}
 #dHo{max-width:640px}.sigs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}@media(max-width:560px){.sigs{grid-template-columns:minmax(0,1fr)}}
 </style>
+<style>
+.pfw{display:block;margin:-2px 0 10px}.pfw select{width:100%;min-height:42px;font-weight:600;color:var(--brand);background:var(--gradSoft),var(--card)}
+.ugh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 4px 4px;font-size:12.5px;color:var(--mut);border-bottom:1px solid var(--line);margin-bottom:4px}
+.ugh b{font-size:13px;color:var(--brand);text-transform:uppercase;letter-spacing:.04em}.ugh:first-child{padding-top:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
 <div class="wrap page">
   <div class="main">
     <div class="card mapcard"><div id="map" aria-label="Peta posisi unit"></div></div>
     <aside class="side">
-      <div class="card"><div class="chead"><h2>Unit</h2><span class="note" id="uCount"></span></div><div class="ulist" id="ulist"></div></div>
+      <div class="card"><div class="chead"><h2>Unit</h2><span class="note" id="uCount"></span></div><label class="pfw"><span class="sr">Filter proyek</span><select id="pF" aria-label="Filter proyek"><option value="">Semua proyek</option></select></label><datalist id="projList"></datalist><div class="ulist" id="ulist"></div></div>
       <div class="card det" id="det"><p class="mut">Pilih unit untuk melihat detail.</p></div>
     </aside>
   </div>
@@ -290,7 +296,7 @@ textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--li
     <div class="r2"><label class="f">Jenis<select id="uJ"><option>LV</option><option>Truk</option><option>Crane</option></select></label><label class="f">Batas kecepatan (km/jam)<input type="number" id="uB" min="5" max="150"></label></div>
     <div class="r2"><label class="f">Odometer sekarang di panel (km)<input type="number" id="uO" min="0" step="1" placeholder="kosongkan jika tidak diubah"></label><label class="f">Jam mesin sekarang (HM)<input type="number" id="uH" min="0" step="0.1" placeholder="kosongkan jika tidak diubah"></label></div>
     <div class="r2"><label class="f">Interval servis (km, isi 0 untuk crane)<input type="number" id="uIK" min="0"></label><label class="f">Interval servis (jam)<input type="number" id="uIJ" min="0"></label></div>
-    <label class="f">Standar konsumsi (km/L)<input type="number" id="uS" min="0.1" step="0.1"></label>
+    <div class="r2"><label class="f">Proyek<input id="uPr" maxlength="60" list="projList" placeholder="nama proyek / lokasi kerja"></label><label class="f">Standar konsumsi (km/L)<input type="number" id="uS" min="0.1" step="0.1"></label></div>
   </div>
   <div class="msg" id="uMsg" aria-live="polite"></div>
   <div class="ctl" style="justify-content:space-between">
@@ -325,7 +331,7 @@ const PAGES_URL='https://fleet.fusion4app.com/';
  if(h.get('gas')){CFG=Object.assign({interval:20},CFG,{url:h.get('gas')});if(h.has('key'))CFG.key=h.get('key');
   try{localStorage.setItem('bft_cfg',JSON.stringify(CFG))}catch(e){}
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
-const S={devs:[],fuel:[],ho:[],sum:{},sel:null,markers:{},route:null,pb:{i:0,run:false},lastSum:0,timer:null};
+const S={all:[],devs:[],fuel:[],ho:[],sum:{},sel:null,markers:{},route:null,pb:{i:0,run:false},lastSum:0,timer:null};
 
 let AUTH=null;try{AUTH=JSON.parse(localStorage.getItem('bft_auth')||sessionStorage.getItem('bft_auth')||'null')}catch(e){AUTH=null}
 if(AUTH&&AUTH.exp&&AUTH.exp<Date.now())AUTH=null;
@@ -388,8 +394,9 @@ function render(){
   const sv=S.devs.map(svc);
   $('#kOn').textContent=`${on} / ${S.devs.length}`;$('#kRun').textContent=run;$('#kDist').textContent=nf1.format(dist)+' km';$('#kEng').textContent=nf1.format(eng)+' j';$('#kOv').textContent=ov;
   $('#kSvc').textContent=`${sv.filter(s=>s.st==='Segera').length} / ${sv.filter(s=>s.st==='Lewat').length}`;$('#kpiOv').classList.toggle('alert',ov>0);$('#kpiSvc').classList.toggle('alert',sv.some(s=>s.st==='Lewat'));$('#uCount').textContent=S.devs.length+' unit';
-  $('#lead').textContent=S.devs.length?`${on} dari ${S.devs.length} unit online · ${run} sedang jalan · ${ov} overspeed`:'Belum ada unit di server Traccar.';
-  setH($('#ulist'),S.devs.map(d=>{const sp=d.pos?d.pos.speed:0,sm=S.sum[d.id];return`<button class="u" data-id="${d.id}" aria-pressed="${S.sel===d.id}"><i class="sym ${esc(d.unit.jenis)}${d.status!=='online'?' off':''}${isOv(d)?' ov':''}"></i><span><b>${esc(d.unit.nama)}</b><small>${esc(d.unit.plat||d.unit.jenis)} · ${esc(status(d))}</small></span><span class="v"><b>${nf0.format(sp)}</b> km/jam<small>${sm?nf1.format(sm.distance_km)+' km hari ini':ago(d.lastUpdate)}</small></span></button>`}).join(''));
+  $('#lead').textContent=S.devs.length?`${PROJ?(PROJ==='__none'?'Tanpa proyek':PROJ)+' · ':''}${on} dari ${S.devs.length} unit online · ${run} sedang jalan · ${ov} overspeed`:'Belum ada unit di server Traccar.';
+  const uBtn=d=>{const sp=d.pos?d.pos.speed:0,sm=S.sum[d.id];return`<button class="u" data-id="${d.id}" aria-pressed="${S.sel===d.id}"><i class="sym ${esc(d.unit.jenis)}${d.status!=='online'?' off':''}${isOv(d)?' ov':''}"></i><span><b>${esc(d.unit.nama)}</b><small>${esc(d.unit.plat||d.unit.jenis)} · ${esc(status(d))}</small></span><span class="v"><b>${nf0.format(sp)}</b> km/jam<small>${sm?nf1.format(sm.distance_km)+' km hari ini':ago(d.lastUpdate)}</small></span></button>`};
+  setH($('#ulist'),ulistHTML(uBtn));
   detail();svcTable();bbmTable();fuelHist();opts();
 }
 function detail(){
@@ -417,7 +424,7 @@ function detail(){
 }
 function svcTable(){setH($('#svc'),S.devs.map(d=>{const s=svc(d),u=d.unit;return`<tr><td><b>${esc(u.nama)}</b> <span class="mut">${esc(u.plat)}</span></td><td>${esc(u.jenis)}</td><td class="n">${nf0.format(d.odo_km)} km</td><td class="n">${d.hm==null?'–':nf1.format(d.hm)+' j'}</td><td class="n">${nf0.format(u.servis_km)} km / ${nf0.format(u.servis_jam)} j</td><td class="n">${sisa(s)}</td><td>${chip(s.st)}</td><td><button class="btn w-only" data-edit="${d.id}">${isAdm()?'Ubah':'Servis'}</button></td></tr>`}).join('')||'<tr><td colspan="8" class="mut">Belum ada unit</td></tr>')}
 function bbmTable(){setH($('#bbm'),S.devs.map(d=>{const a=fuelAct(d.id),sm=S.sum[d.id],k=d.unit.standar_kml||10,diff=a?(a.act-k)/k:null,bad=diff!=null&&diff<-.15;return`<tr><td><b>${esc(d.unit.nama)}</b></td><td class="n">${nf1.format(k)} km/L</td><td class="n">${sm?nf1.format(sm.distance_km/k)+' L':'–'}</td><td class="n">${a?nf1.format(a.act)+' km/L':'–'}</td><td class="n">${diff==null?'–':(diff>0?'+':'')+nf0.format(diff*100)+'%'}</td><td>${a?chip(bad?'Boros, cek':'OK'):'<span class="note">perlu 2x isi</span>'}</td></tr>`}).join(''))}
-function fuelHist(){const h=S.fuel.slice(-20).reverse();setH($('#fh'),h.length?h.map(f=>{const d=S.devs.find(x=>x.id===Number(f.deviceId));return`<tr><td>${fmtDT(f.waktu)}</td><td><b>${esc(d?d.unit.nama:f.deviceId)}</b></td><td class="n">${nf1.format(f.liter)} L</td><td class="n">${f.total_harga?'Rp '+nf0.format(f.total_harga):'–'}</td><td class="n">${nf0.format(f.odometer_km)} km</td><td>${esc(f.jenis_bbm||'')}${f.spbu?' · '+esc(f.spbu):''}</td><td>${esc(f.oleh||'')}</td><td>${f.foto_url?`<a href="${esc(f.foto_url)}" target="_blank" rel="noopener" style="color:var(--brand)">Lihat</a>`:'–'}</td></tr>`}).join(''):'<tr><td colspan="8" class="mut">Belum ada pengisian</td></tr>')}
+function fuelHist(){const ids=new Set(S.devs.map(d=>d.id));const h=S.fuel.filter(f=>ids.has(Number(f.deviceId))).slice(-20).reverse();setH($('#fh'),h.length?h.map(f=>{const d=S.devs.find(x=>x.id===Number(f.deviceId));return`<tr><td>${fmtDT(f.waktu)}</td><td><b>${esc(d?d.unit.nama:f.deviceId)}</b></td><td class="n">${nf1.format(f.liter)} L</td><td class="n">${f.total_harga?'Rp '+nf0.format(f.total_harga):'–'}</td><td class="n">${nf0.format(f.odometer_km)} km</td><td>${esc(f.jenis_bbm||'')}${f.spbu?' · '+esc(f.spbu):''}</td><td>${esc(f.oleh||'')}</td><td>${f.foto_url?`<a href="${esc(f.foto_url)}" target="_blank" rel="noopener" style="color:var(--brand)">Lihat</a>`:'–'}</td></tr>`}).join(''):'<tr><td colspan="8" class="mut">Belum ada pengisian</td></tr>')}
 function opts(){const h=S.devs.map(d=>`<option value="${d.id}">${esc(d.unit.nama)}${d.unit.plat?' · '+esc(d.unit.plat):''}</option>`).join('');
   for(const id of ['#rU','#fU']){const el=$(id);if(el._h!==h){const v=el.value;el.innerHTML=h;el._h=h;if(v)el.value=v}}
   if(!$('#fO').value){const d=S.devs.find(x=>x.id===Number($('#fU').value));if(d)$('#fO').value=Math.round(d.odo_km)}}
@@ -430,7 +437,7 @@ document.addEventListener('click',e=>{const ed=e.target.closest('[data-edit]');i
 async function refresh(){
   if(!AUTH||!$('#login').hidden)return;
   try{
-    const r=await api('live');S.devs=r.devices;S.fuel=r.fuel||[];S.ho=r.handovers||[];
+    const r=await api('live');S.all=r.devices;applyProj();S.fuel=r.fuel||[];S.ho=r.handovers||[];
     if(S.sel==null&&S.devs.length)S.sel=S.devs[0].id;
     if(Date.now()-S.lastSum>180000){const t0=new Date();t0.setHours(0,0,0,0);const sm=await api('summary',{from:t0.toISOString(),to:new Date().toISOString()});S.sum={};sm.forEach(s=>S.sum[s.deviceId]=s);S.lastSum=Date.now()}
     showErr('');$('#upd').textContent='Live · update '+fmtT(new Date());render();drawMarkers();
@@ -453,9 +460,9 @@ $('#cfgF').addEventListener('submit',e=>{if(e.submitter&&e.submitter.value!=='ok
 
 /* ubah unit */
 const dU=$('#dU');let editId=null;
-function openUnit(id){const d=S.devs.find(x=>x.id===id);if(!d)return;editId=id;const u=d.unit;$('#uT').textContent='Ubah unit: '+u.nama;$('#uN').value=u.nama;$('#uP').value=u.plat;$('#uJ').value=u.jenis;$('#uB').value=u.batas_kmj;$('#uO').value='';$('#uH').value='';$('#uIK').value=u.interval_km;$('#uIJ').value=u.interval_jam;$('#uS').value=u.standar_kml;$('#uMsg').textContent='';
+function openUnit(id){const d=S.devs.find(x=>x.id===id);if(!d)return;editId=id;const u=d.unit;$('#uT').textContent='Ubah unit: '+u.nama;$('#uN').value=u.nama;$('#uP').value=u.plat;$('#uJ').value=u.jenis;$('#uB').value=u.batas_kmj;$('#uO').value='';$('#uH').value='';$('#uIK').value=u.interval_km;$('#uIJ').value=u.interval_jam;$('#uS').value=u.standar_kml;$('#uPr').value=u.proyek||'';$('#uMsg').textContent='';
   const ro=!isAdm();dU.querySelectorAll('input,select').forEach(x=>x.disabled=ro);$('#uSave').style.display=ro?'none':'';$('#uT').textContent=(ro?'Catat servis: ':'Ubah unit: ')+u.nama;dU.showModal()}
-$('#uSave').onclick=async()=>{$('#uMsg').textContent='Menyimpan…';try{await api('saveUnit',{deviceId:editId,nama:$('#uN').value,plat:$('#uP').value,jenis:$('#uJ').value,batas_kmj:$('#uB').value,odo_now:$('#uO').value,hm_now:$('#uH').value,interval_km:$('#uIK').value,interval_jam:$('#uIJ').value,standar_kml:$('#uS').value},true);dU.close();refresh()}catch(e){$('#uMsg').textContent='Gagal: '+e.message}};
+$('#uSave').onclick=async()=>{$('#uMsg').textContent='Menyimpan…';try{await api('saveUnit',{deviceId:editId,nama:$('#uN').value,plat:$('#uP').value,jenis:$('#uJ').value,batas_kmj:$('#uB').value,odo_now:$('#uO').value,hm_now:$('#uH').value,interval_km:$('#uIK').value,interval_jam:$('#uIJ').value,standar_kml:$('#uS').value,proyek:$('#uPr').value.trim()},true);dU.close();refresh()}catch(e){$('#uMsg').textContent='Gagal: '+e.message}};
 $('#uSvc').onclick=async()=>{const d=S.devs.find(x=>x.id===editId);if(!d)return;$('#uMsg').textContent='Mencatat servis…';try{await api('serviceDone',{deviceId:editId,odometer_km:Math.round(d.odo_km),jam_mesin:d.hm==null?'':Math.round(d.hm*10)/10},true);$('#uMsg').textContent=`Servis dicatat di ${nf0.format(d.odo_km)} km.`;refresh()}catch(e){$('#uMsg').textContent='Gagal: '+e.message}};
 
 /* bbm */
@@ -559,6 +566,23 @@ $('#aUsers').addEventListener('click',async e=>{const b=e.target.closest('.uS');
 $('#aAdd').addEventListener('submit',async e=>{e.preventDefault();const n=$('#nN').value.trim(),p=$('#nP').value;if(!n){$('#aAddMsg').textContent='Isi nama.';return}if(p.length<6){$('#aAddMsg').textContent='Password minimal 6 karakter.';return}
   try{await api('userSave',{isNew:true,nama:n,role:$('#nR').value,password:p},true);$('#aAddMsg').textContent=`${n} ditambahkan. Berikan password awal ke yang bersangkutan.`;$('#nN').value='';$('#nP').value='';loadUsers()}catch(x){$('#aAddMsg').textContent='Gagal: '+x.message}});
 
+/* proyek: filter dan pengelompokan unit */
+let PROJ='';try{PROJ=localStorage.getItem('bft_proj')||''}catch(e){}
+const projOf=d=>String(d.unit.proyek||'').trim();
+function applyProj(){const ps=[...new Set(S.all.map(projOf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id'));
+  const none=S.all.filter(d=>!projOf(d)).length;
+  if(PROJ&&(PROJ==='__none'?!none:!ps.includes(PROJ)))PROJ='';
+  const h=`<option value="">Semua proyek · ${S.all.length} unit</option>`+ps.map(p=>`<option value="${esc(p)}">${esc(p)} · ${S.all.filter(d=>projOf(d)===p).length} unit</option>`).join('')+(none&&ps.length?`<option value="__none">Tanpa proyek · ${none} unit</option>`:'');
+  const sel=$('#pF');if(sel._h!==h){sel.innerHTML=h;sel._h=h}sel.value=PROJ;sel.closest('.pfw').hidden=!ps.length;
+  const dl=ps.map(p=>`<option value="${esc(p)}">`).join('');if($('#projList')._h!==dl){$('#projList').innerHTML=dl;$('#projList')._h=dl}
+  S.devs=S.all.filter(d=>!PROJ||(PROJ==='__none'?!projOf(d):projOf(d)===PROJ));
+  if(!S.devs.some(d=>d.id===S.sel))S.sel=S.devs.length?S.devs[0].id:null}
+function ulistHTML(uBtn){const ps=[...new Set(S.devs.map(projOf))];
+  if(PROJ||ps.length<2&&!ps[0])return S.devs.map(uBtn).join('');
+  ps.sort((a,b)=>!a?1:!b?-1:a.localeCompare(b,'id'));
+  return ps.map(p=>{const g=S.devs.filter(d=>projOf(d)===p),on=g.filter(d=>d.status==='online').length;
+    return`<div class="ugh"><b>${esc(p||'Tanpa proyek')}</b><span>${on}/${g.length} online</span></div>`+g.map(uBtn).join('')}).join('')}
+$('#pF').addEventListener('change',e=>{PROJ=e.target.value;try{localStorage.setItem('bft_proj',PROJ)}catch(x){}applyProj();fitted=false;['#ulist','#det','#svc'].forEach(x=>{const el=$(x);if(el)el._h=null});render();drawMarkers()});
 /* serah terima pemasangan GPS */
 const HO_ITEMS=['IMEI terdaftar di Traccar dan unit online','Merah ke listrik constant, lewat sekring','Hitam ke ground bodi, kencang','Oranye ke ACC, status Hidup/Mati terbaca benar','Kabel lain diisolasi, relay tidak dipasang','Alat terkunci, sisi SKY menghadap atas, tersembunyi','Tes jalan 3–5 km lolos, rute tampil di aplikasi','Nama, plat, jenis, batas kecepatan diisi di aplikasi','Odometer (dan HM untuk crane) disamakan dengan panel','Panel dashboard terpasang kembali rapi'];
 const fmtTgl=v=>{if(!v)return'–';if(v instanceof Date||/T/.test(String(v))){const d=new Date(v);return`${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()}`}const m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}/${m[1]}`:esc(v)};

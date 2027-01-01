@@ -196,7 +196,8 @@ async function start(){
   show('#vLogin',false);$('#bOut').hidden=false;$('#bPw').hidden=false;$('#hi').textContent='Halo, '+(AUTH?AUTH.nama:'');$('#hiSub').textContent='Foto nota, isi liter dan total bayar, lalu kirim.';
   $('#fMsg').textContent='Memuat data unit…';show('#vForm',true);
   try{D=await api('driverInit');$('#fMsg').textContent='';
-    $('#fU').innerHTML='<option value="">Pilih unit…</option>'+D.units.map(u=>`<option value="${u.id}">${esc(u.nama)}${u.plat?' · '+esc(u.plat):''}</option>`).join('');
+    {const op=u=>`<option value="${u.id}">${esc(u.nama)}${u.plat?' · '+esc(u.plat):''}</option>`,ps=[...new Set(D.units.map(u=>String(u.proyek||'').trim()))].sort((a,b)=>!a?1:!b?-1:a.localeCompare(b,'id'));
+     $('#fU').innerHTML='<option value="">Pilih unit…</option>'+(ps.length>1||ps[0]?ps.map(p=>`<optgroup label="${esc(p||'Tanpa proyek')}">${D.units.filter(u=>String(u.proyek||'').trim()===p).map(op).join('')}</optgroup>`).join(''):D.units.map(op).join(''))}
     let lu='';try{lu=localStorage.getItem('bft_drv_unit')||''}catch(e){}if(D.units.some(u=>String(u.id)===lu))$('#fU').value=lu;else if(D.units.length===1)$('#fU').value=String(D.units[0].id);
     unitInfo();renderHist();getLoc()}
   catch(e){$('#fMsg').innerHTML=`<span class="err">${esc(e.message)}</span>`}}
