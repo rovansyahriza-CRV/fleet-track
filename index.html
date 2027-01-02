@@ -115,12 +115,13 @@ body[data-role=Viewer] .w-only,body:not([data-role=Admin]) .a-only{display:none!
 .u{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;width:100%;transition:border-color .15s}
 .u:hover{border-color:var(--brand)}.u[aria-pressed=true]{border-color:var(--navy);box-shadow:inset 4px 0 0 var(--red)}
 .u b{font-weight:600}.u small{display:block;font-size:12px;color:var(--mut)}.u .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.u .v b{font-size:17px}
-.sym{width:14px;height:14px;background:var(--brand);display:block;border-radius:3px}.sym.LV{border-radius:50%}.sym.Crane{clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:0}.sym.off{opacity:.3}.sym.ov{background:var(--red)}
+.sym{width:14px;height:14px;background:var(--brand);display:block;border-radius:3px}.sym.LV{border-radius:50%}.sym.Crane{clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:0}.sym.on{background:#1F9D57}.sym.idle{background:#8A90A6}.sym.off{background:#8A90A6;opacity:.35}.sym.ov{background:var(--red)}
+.elg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut);margin:2px 0 8px}.elg span{display:inline-flex;align-items:center;gap:5px}.elg i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .det .top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13.5px;color:var(--mut)}
 .big{font-size:clamp(46px,5vw,62px);font-weight:600;line-height:1;font-variant-numeric:tabular-nums;color:var(--brand);margin:10px 0 2px}.big small{font-size:16px;font-weight:500;color:var(--mut)}
 dl.st{display:grid;grid-template-columns:1fr auto;gap:0;margin:12px 0 0;font-size:14px}dl.st dt,dl.st dd{padding:7px 0;border-bottom:1px solid var(--line)}dl.st dt{color:var(--mut)}dl.st dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}dl.st dt:last-of-type,dl.st dd:last-of-type{border-bottom:0}
 dl.st a{color:var(--brand)}
-.mk{width:20px;height:20px;background:#2D3C73;border:3px solid #fff;box-shadow:0 2px 6px #0004}.mk.LV{border-radius:50%}.mk.Truk{border-radius:5px}.mk.Crane{border-radius:4px;transform:rotate(45deg)}.mk.ov{background:#E02C2B}.mk.off{background:#9aa0b8}.mk.sel{box-shadow:0 0 0 4px #2D3C73,0 4px 10px #0005}
+.mk{width:20px;height:20px;background:#2D3C73;border:3px solid #fff;box-shadow:0 2px 6px #0004}.mk.LV{border-radius:50%}.mk.Truk{border-radius:5px}.mk.Crane{border-radius:4px;transform:rotate(45deg)}.mk.on{background:#1F9D57}.mk.idle{background:#6E7590}.mk.ov{background:#E02C2B}.mk.off{background:#B8BDCF;opacity:.75}.mk.sel{box-shadow:0 0 0 4px #2D3C73,0 4px 10px #0005}
 .mlb{position:absolute;left:24px;top:0;font:600 12px "Plus Jakarta Sans",sans-serif;color:#141A33;background:#fff;padding:1px 7px;border-radius:6px;white-space:nowrap;box-shadow:0 1px 4px #0003}
 .two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}@media(max-width:980px){.two{grid-template-columns:minmax(0,1fr)}}
 #spdw{position:relative;height:230px}#spd{position:absolute;inset:0;width:100%;height:100%}
@@ -173,7 +174,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   <div class="main">
     <div class="card mapcard"><div id="map" aria-label="Peta posisi unit"></div></div>
     <aside class="side">
-      <div class="card"><div class="chead"><h2>Unit</h2><span class="note" id="uCount"></span></div><label class="pfw"><span class="sr">Filter proyek</span><select id="pF" aria-label="Filter proyek"><option value="">Semua proyek</option></select></label><datalist id="projList"></datalist><div class="ulist" id="ulist"></div></div>
+      <div class="card"><div class="chead"><h2>Unit</h2><span class="note" id="uCount"></span></div><div class="elg" aria-label="Keterangan warna"><span><i style="background:#1F9D57"></i>Mesin hidup</span><span><i style="background:#6E7590"></i>Mesin mati</span><span><i style="background:#E02C2B"></i>Overspeed</span><span><i style="background:#B8BDCF"></i>Offline</span></div><label class="pfw"><span class="sr">Filter proyek</span><select id="pF" aria-label="Filter proyek"><option value="">Semua proyek</option></select></label><datalist id="projList"></datalist><div class="ulist" id="ulist"></div></div>
       <div class="card det" id="det"><p class="mut">Pilih unit untuk melihat detail.</p></div>
     </aside>
   </div>
@@ -383,8 +384,9 @@ let fitted=false;
 const lim=d=>d.unit.batas_kmj||60;
 const isOv=d=>d.pos&&d.pos.speed>lim(d);
 const isRun=d=>d.status==='online'&&d.pos&&d.pos.speed>2;
+const engCls=d=>d.status!=='online'?'off':isOv(d)?'ov':(isRun(d)||(d.pos&&d.pos.ignition))?'on':'idle';
 function icon(d){
-  const cls=['mk',esc(d.unit.jenis||'LV')];if(d.status!=='online')cls.push('off');else if(isOv(d))cls.push('ov');if(S.sel===d.id)cls.push('sel');
+  const cls=['mk',esc(d.unit.jenis||'LV'),engCls(d)];if(S.sel===d.id)cls.push('sel');
   return L.divIcon({className:'',iconSize:[18,18],iconAnchor:[9,9],html:`<div class="${cls.join(' ')}"></div><span class="mlb">${esc(d.unit.nama)}</span>`});
 }
 function drawMarkers(){
@@ -407,7 +409,7 @@ function svc(d){
 const sisa=s=>{const v=s.byH?s.rh:s.rk,u=s.byH?' jam':' km';return v<0?`lewat ${nf0.format(-v)}${u}`:`${nf0.format(v)}${u}`};
 const chip=s=>`<span class="chip${s==='Lewat'||s==='Boros, cek'||s==='Overspeed'?' bad':s==='Segera'?' warn':s==='Jalan'?' ok':''}">${esc(s)}</span>`;
 function fuelAct(id){const f=S.fuel.filter(x=>Number(x.deviceId)===id);if(f.length<2)return null;const a=f[f.length-2],b=f[f.length-1];const act=(b.odometer_km-a.odometer_km)/b.liter;return{act,last:b}}
-function status(d){if(d.status!=='online')return'Offline';if(isOv(d))return'Overspeed';if(isRun(d))return'Jalan';return d.pos&&d.pos.ignition?'Mesin hidup':'Diam'}
+function status(d){if(d.status!=='online')return'Offline';if(isOv(d))return'Overspeed';if(isRun(d))return'Jalan';return d.pos&&d.pos.ignition?'Mesin hidup':d.pos&&d.pos.ignition===false?'Mesin mati':'Diam'}
 
 /* render */
 function setH(el,h){if(el._h!==h){el.innerHTML=h;el._h=h}}
@@ -418,7 +420,7 @@ function render(){
   $('#kOn').textContent=`${on} / ${S.devs.length}`;$('#kRun').textContent=run;$('#kDist').textContent=nf1.format(dist)+' km';$('#kEng').textContent=nf1.format(eng)+' j';$('#kOv').textContent=ov;
   $('#kSvc').textContent=`${sv.filter(s=>s.st==='Segera').length} / ${sv.filter(s=>s.st==='Lewat').length}`;$('#kpiOv').classList.toggle('alert',ov>0);$('#kpiSvc').classList.toggle('alert',sv.some(s=>s.st==='Lewat'));$('#uCount').textContent=S.devs.length+' unit';
   $('#lead').textContent=S.devs.length?`${PROJ?(PROJ==='__none'?'Tanpa proyek':PROJ)+' · ':''}${on} dari ${S.devs.length} unit online · ${run} sedang jalan · ${ov} overspeed${S.devs.filter(noCI).length?' · '+S.devs.filter(noCI).length+' tanpa check-in':''}${S.devs.filter(d=>d.unit.p2h_blok).length?' · '+S.devs.filter(d=>d.unit.p2h_blok).length+' tidak layak (P2H)':''}`:'Belum ada unit di server Traccar.';
-  const uBtn=d=>{const sp=d.pos?d.pos.speed:0,sm=S.sum[d.id];return`<button class="u" data-id="${d.id}" aria-pressed="${S.sel===d.id}"><i class="sym ${esc(d.unit.jenis)}${d.status!=='online'?' off':''}${isOv(d)?' ov':''}"></i><span><b>${esc(d.unit.nama)}</b><small>${esc(d.unit.plat||d.unit.jenis)} · ${esc(status(d))}${drvTag(d)}${(()=>{const s=skorUnit(d).last;return s?' · P2H '+skorTxt(s.p2h_skor):''})()}</small></span><span class="v"><b>${nf0.format(sp)}</b> km/jam<small>${sm?nf1.format(sm.distance_km)+' km hari ini':ago(d.lastUpdate)}</small></span></button>`};
+  const uBtn=d=>{const sp=d.pos?d.pos.speed:0,sm=S.sum[d.id];return`<button class="u" data-id="${d.id}" aria-pressed="${S.sel===d.id}"><i class="sym ${esc(d.unit.jenis)} ${engCls(d)}" title="${esc(status(d))}"></i><span><b>${esc(d.unit.nama)}</b><small>${esc(d.unit.plat||d.unit.jenis)} · ${esc(status(d))}${drvTag(d)}${(()=>{const s=skorUnit(d).last;return s?' · P2H '+skorTxt(s.p2h_skor):''})()}</small></span><span class="v"><b>${nf0.format(sp)}</b> km/jam<small>${sm?nf1.format(sm.distance_km)+' km hari ini':ago(d.lastUpdate)}</small></span></button>`};
   setH($('#ulist'),ulistHTML(uBtn));
   detail();svcTable();bbmTable();fuelHist();opts();driverQ();
 }
